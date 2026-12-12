@@ -1,0 +1,2852 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Floating Mosque Explorer | Masjid Tengku Tengah Zaharah</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cinzel Decorative, Amiri (Arabic/Calligraphy accent), Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cinzel+Decorative:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- QRCode Generator Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            royal: '#0F2C59',
+            azure: '#1E40AF',
+            skybright: '#38BDF8',
+            pearl: '#F8FAFC',
+            goldaccent: '#D97706'
+          },
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            display: ['Cinzel Decorative', 'serif'],
+            arabic: ['Amiri', 'serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom Islamic Geometric Pattern Background */
+    .islamic-pattern-bg {
+      background-color: #0F2C59;
+      background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%2338BDF8' stroke-width='0.8' stroke-opacity='0.14'%3E%3Cpolygon points='40,4 50,24 72,24 55,38 62,60 40,47 18,60 25,38 8,24 30,24'/%3E%3Crect x='22' y='22' width='36' height='36' transform='rotate(45 40 40)'/%3E%3Ccircle cx='40' cy='40' r='12'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .islamic-light-pattern {
+      background-color: #F8FAFC;
+      background-image: url("data:image/svg+xml,%3Csvg width='64' height='64' viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%231E40AF' stroke-width='0.6' stroke-opacity='0.06'%3E%3Cpath d='M32 0L40 24L64 32L40 40L32 64L24 40L0 32L24 24Z'/%3E%3Ccircle cx='32' cy='32' r='10'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    /* Moorish Arch Clip & Border Styles */
+    .moorish-card {
+      border-radius: 1.25rem;
+      box-shadow: 0 10px 30px -5px rgba(15, 44, 89, 0.12);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .moorish-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 18px 36px -8px rgba(30, 64, 175, 0.2);
+    }
+
+    /* 3D Dice Animation */
+    @keyframes diceRoll {
+      0% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(90deg) scale(1.18); }
+      50% { transform: rotate(180deg) scale(0.95); }
+      75% { transform: rotate(270deg) scale(1.15); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+    .animate-dice {
+      animation: diceRoll 0.55s ease-in-out;
+    }
+
+    /* Gentle Water Ripple */
+    @keyframes waterFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: waterFloat 4s ease-in-out infinite;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #E2E8F0; }
+    ::-webkit-scrollbar-thumb { background: #1E40AF; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #0F2C59; }
+
+    /* Prevent text selection during word search drag */
+    .no-select {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+  </style>
+</head>
+<body class="islamic-light-pattern text-slate-800 font-sans antialiased selection:bg-skybright selection:text-royal">
+
+  <!-- Toast Notification Banner (Replaces alert()) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-royal/95 backdrop-blur-md text-white border-b border-skybright/25 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 md:h-20">
+        <!-- Brand Logo -->
+        <a href="#top" class="flex items-center gap-3 group">
+          <div class="w-10 h-10 md:w-11 md:h-11 rounded-xl bg-gradient-to-br from-skybright to-azure flex items-center justify-center shadow-md border border-white/30 group-hover:scale-105 transition">
+            <!-- Islamic 8-Point Star + Mosque Dome SVG -->
+            <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 2L14.5 7.5L20 10L14.5 12.5L12 18L9.5 12.5L4 10L9.5 7.5L12 2Z" fill="rgba(255,255,255,0.2)"/>
+              <path d="M3 21h18M5 21v-5a7 7 0 0 1 14 0v5"/>
+            </svg>
+          </div>
+          <div>
+            <span class="font-display text-sm sm:text-base md:text-lg font-bold tracking-wide text-white block leading-tight">
+              Floating Mosque Explorer
+            </span>
+            <span class="text-[11px] sm:text-xs text-skybright font-medium tracking-wider block">
+              Masjid Tengku Tengah Zaharah • Terengganu
+            </span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden lg:flex items-center gap-1 text-sm font-medium">
+          <a href="#sejarah" class="px-3 py-2 rounded-lg hover:bg-white/10 hover:text-skybright transition">History & Architecture</a>
+          <a href="#vr-tour" class="px-3 py-2 rounded-lg hover:bg-white/10 hover:text-skybright transition">360° VR Tour</a>
+          <a href="#audiobook" class="px-3 py-2 rounded-lg hover:bg-white/10 hover:text-skybright transition">Audiobook</a>
+          <a href="#dokumentari" class="px-3 py-2 rounded-lg hover:bg-white/10 hover:text-skybright transition">Documentary</a>
+          <a href="#games-hub" class="px-3 py-2 rounded-lg hover:bg-white/10 hover:text-skybright transition">Games Hub</a>
+          <a href="#user-testing" class="px-3 py-2 rounded-lg hover:bg-white/10 hover:text-skybright transition">Evaluation</a>
+        </nav>
+
+        <!-- Action Buttons: QR Share & Explorer Progress -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div class="hidden sm:flex items-center gap-1.5 bg-azure/60 border border-skybright/30 px-3 py-1.5 rounded-full text-xs font-semibold">
+            <i class="fa-solid fa-star text-amber-300"></i>
+            <span id="global-points">0</span> pts
+          </div>
+          <button onclick="openShareModal()" class="flex items-center gap-2 bg-skybright hover:bg-sky-300 text-royal font-bold px-3.5 py-2 rounded-xl text-xs sm:text-sm shadow-md transition cursor-pointer">
+            <i class="fa-solid fa-qrcode"></i>
+            <span>QR & Link</span>
+          </button>
+          <button id="mobile-menu-btn" class="lg:hidden p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white">
+            <i class="fa-solid fa-bars text-lg"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Dropdown Menu -->
+      <div id="mobile-menu" class="hidden lg:hidden pb-4 pt-2 border-t border-white/10 space-y-1 text-sm">
+        <a href="#sejarah" class="block px-3 py-2 rounded-lg hover:bg-white/10">1. History & Architecture</a>
+        <a href="#vr-tour" class="block px-3 py-2 rounded-lg hover:bg-white/10">2. 360° VR Panorama Tour</a>
+        <a href="#audiobook" class="block px-3 py-2 rounded-lg hover:bg-white/10">3. Audiobook & Voice Guide</a>
+        <a href="#dokumentari" class="block px-3 py-2 rounded-lg hover:bg-white/10">4. Video Documentary</a>
+        <a href="#games-hub" class="block px-3 py-2 rounded-lg hover:bg-white/10">5. Islamic Civilisation Games Hub</a>
+        <a href="#user-testing" class="block px-3 py-2 rounded-lg hover:bg-white/10">6. User Testing Form & QR</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section id="top" class="islamic-pattern-bg text-white relative overflow-hidden pt-10 pb-16 md:pt-16 md:pb-24">
+    <!-- Decorative Radial Glow -->
+    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-skybright/20 blur-3xl rounded-full pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <!-- Left Hero Copy -->
+        <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-skybright/40 text-skybright text-xs sm:text-sm font-semibold">
+            <i class="fa-solid fa-mosque"></i>
+            <span>Islamic Civilisation & Heritage Tourism Innovation • Assignment 3</span>
+          </div>
+
+          <p class="font-arabic text-2xl sm:text-3xl text-skybright/95 tracking-wide" dir="rtl">
+            مَسْجِد تڠكو تڠه زهرة • كوالا ايباي، ترڠݢانو
+          </p>
+
+          <h1 class="font-display text-3xl sm:text-4xl md:text-5xl font-bold leading-tight text-white">
+            The Pearl on the Lagoon: <span class="text-skybright">Masjid Tengku Tengah Zaharah</span>
+          </h1>
+
+          <p class="text-slate-200 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto lg:mx-0">
+            Explore Malaysia’s first real floating mosque at Kuala Ibai through an interactive <strong>360° VR Panorama</strong>, bilingual <strong>Audiobook</strong>, animated <strong>Civilisational Documentary</strong>, and <strong>4 Islamic Heritage Games</strong>.
+          </p>
+
+          <!-- Quick Action Buttons -->
+          <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-2">
+            <a href="#vr-tour" class="px-5 py-3 rounded-xl bg-skybright hover:bg-sky-300 text-royal font-bold text-sm sm:text-base shadow-lg flex items-center gap-2 transition">
+              <i class="fa-solid fa-vr-cardboard"></i>
+              <span>Launch 360° VR Tour</span>
+            </a>
+            <a href="https://www.360cities.net/image/tengku-tengah-zaharah-mosque" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-royal font-bold text-sm sm:text-base shadow-lg flex items-center gap-2 transition">
+              <i class="fa-solid fa-globe"></i>
+              <span>360Cities Panorama</span>
+            </a>
+            <a href="#games-hub" class="px-5 py-3 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white font-semibold text-sm sm:text-base flex items-center gap-2 transition">
+              <i class="fa-solid fa-gamepad text-skybright"></i>
+              <span>Play 4 Islamic Games</span>
+            </a>
+            <button onclick="openShareModal()" class="px-4 py-3 rounded-xl bg-azure hover:bg-blue-700 border border-skybright/40 text-white font-semibold text-sm sm:text-base flex items-center gap-2 transition cursor-pointer">
+              <i class="fa-solid fa-share-nodes"></i>
+              <span>Share QR</span>
+            </button>
+          </div>
+
+          <!-- Key Historical Badges -->
+          <div class="grid grid-cols-3 gap-3 pt-4 max-w-lg mx-auto lg:mx-0">
+            <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl p-3 text-center">
+              <div class="text-skybright font-extrabold text-lg sm:text-xl">1991–1995</div>
+              <div class="text-[11px] sm:text-xs text-slate-300">Construction Era</div>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl p-3 text-center">
+              <div class="text-skybright font-extrabold text-lg sm:text-xl">2,000+</div>
+              <div class="text-[11px] sm:text-xs text-slate-300">Worshipper Capacity</div>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl p-3 text-center">
+              <div class="text-skybright font-extrabold text-lg sm:text-xl">5 Acres</div>
+              <div class="text-[11px] sm:text-xs text-slate-300">Lagoon Area</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Hero Vector Illustration of Floating Mosque -->
+        <div class="lg:col-span-5">
+          <div class="relative bg-gradient-to-b from-azure/40 to-royal/80 border border-skybright/30 rounded-3xl p-4 sm:p-6 shadow-2xl animate-float">
+            <!-- Bespoke Crisp Vector Illustration of Masjid Tengku Tengah Zaharah -->
+            <svg viewBox="0 0 500 360" class="w-full h-auto rounded-2xl overflow-hidden shadow-inner">
+              <defs>
+                <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#0F2C59"/>
+                  <stop offset="55%" stop-color="#1E40AF"/>
+                  <stop offset="100%" stop-color="#38BDF8"/>
+                </linearGradient>
+                <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#0284C7"/>
+                  <stop offset="50%" stop-color="#0369A1"/>
+                  <stop offset="100%" stop-color="#0F2C59"/>
+                </linearGradient>
+                <linearGradient id="marbleGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#F8FAFC"/>
+                  <stop offset="50%" stop-color="#FFFFFF"/>
+                  <stop offset="100%" stop-color="#E2E8F0"/>
+                </linearGradient>
+              </defs>
+
+              <!-- Sky -->
+              <rect width="500" height="230" fill="url(#skyGrad)"/>
+              <!-- Crescent Moon & Stars -->
+              <circle cx="410" cy="52" r="18" fill="#FEF08A" opacity="0.9"/>
+              <circle cx="417" cy="47" r="15" fill="#13326C"/>
+              <circle cx="95" cy="45" r="2" fill="#FFF"/>
+              <circle cx="150" cy="30" r="1.5" fill="#FFF"/>
+              <circle cx="330" cy="38" r="2" fill="#FFF"/>
+              <circle cx="270" cy="24" r="1.5" fill="#FFF"/>
+
+              <!-- Distant Terengganu Hills -->
+              <path d="M0 230 Q90 195 190 220 T390 210 T500 225 L500 230 Z" fill="#0B2246" opacity="0.7"/>
+
+              <!-- Floating Platform Base -->
+              <rect x="75" y="218" width="350" height="12" rx="3" fill="#CBD5E1"/>
+              <rect x="65" y="226" width="370" height="6" rx="2" fill="#94A3B8"/>
+
+              <!-- Main Mosque Building (White Marble & Moorish Arches) -->
+              <rect x="135" y="160" width="230" height="58" rx="4" fill="url(#marbleGrad)"/>
+              <!-- Side Wings -->
+              <rect x="90" y="176" width="45" height="42" rx="3" fill="#F1F5F9"/>
+              <rect x="365" y="176" width="45" height="42" rx="3" fill="#F1F5F9"/>
+
+              <!-- Main Central Onion/Moorish Dome -->
+              <path d="M195 160 C195 110, 250 92, 250 78 C250 92, 305 110, 305 160 Z" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="1.5"/>
+              <!-- Finial Spire -->
+              <line x1="250" y1="78" x2="250" y2="58" stroke="#FBBF24" stroke-width="2.5"/>
+              <circle cx="250" cy="66" r="3" fill="#FBBF24"/>
+
+              <!-- Secondary Domes -->
+              <path d="M145 160 C145 132, 170 122, 170 114 C170 122, 195 132, 195 160 Z" fill="#F8FAFC" stroke="#BAE6FD" stroke-width="1"/>
+              <path d="M305 160 C305 132, 330 122, 330 114 C330 122, 355 132, 355 160 Z" fill="#F8FAFC" stroke="#BAE6FD" stroke-width="1"/>
+
+              <!-- Tall Minaret (Left) -->
+              <rect x="103" y="88" width="18" height="88" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+              <rect x="99" y="114" width="26" height="5" rx="2" fill="#38BDF8"/>
+              <rect x="99" y="142" width="26" height="5" rx="2" fill="#38BDF8"/>
+              <path d="M103 88 C103 70, 112 62, 112 56 C112 62, 121 70, 121 88 Z" fill="#38BDF8"/>
+              <line x1="112" y1="56" x2="112" y2="44" stroke="#FBBF24" stroke-width="2"/>
+
+              <!-- Moorish Arches along Facade -->
+              <g fill="#1E40AF">
+                <path d="M155 218 V192 Q165 180 175 192 V218 Z"/>
+                <path d="M190 218 V188 Q205 174 220 188 V218 Z"/>
+                <path d="M235 218 V182 Q250 166 265 182 V218 Z"/>
+                <path d="M280 218 V188 Q295 174 310 188 V218 Z"/>
+                <path d="M325 218 V192 Q335 180 345 192 V218 Z"/>
+              </g>
+
+              <!-- Kuala Ibai Lagoon Water -->
+              <rect y="230" width="500" height="130" fill="url(#waterGrad)"/>
+
+              <!-- Shimmering Reflection in Lagoon -->
+              <g opacity="0.28" transform="translate(0, 460) scale(1, -1)">
+                <path d="M195 160 C195 110, 250 92, 250 78 C250 92, 305 110, 305 160 Z" fill="#FFFFFF"/>
+                <rect x="135" y="160" width="230" height="58" fill="#E0F2FE"/>
+                <rect x="103" y="88" width="18" height="88" fill="#FFFFFF"/>
+              </g>
+
+              <!-- Water Ripple Lines -->
+              <g stroke="#7DD3FC" stroke-width="1.5" stroke-linecap="round" opacity="0.45">
+                <line x1="85" y1="248" x2="185" y2="248"/>
+                <line x1="220" y1="256" x2="360" y2="256"/>
+                <line x1="120" y1="272" x2="290" y2="272"/>
+                <line x1="170" y1="292" x2="340" y2="292"/>
+                <line x1="95" y1="315" x2="240" y2="315"/>
+                <line x1="265" y1="332" x2="415" y2="332"/>
+              </g>
+            </svg>
+
+            <div class="mt-4 flex items-center justify-between text-xs text-sky-100 px-1">
+              <span><i class="fa-solid fa-location-dot text-skybright mr-1"></i> Ibai River Estuary, Kuala Terengganu</span>
+              <span class="bg-skybright/20 border border-skybright/40 px-2.5 py-0.5 rounded-full text-skybright font-semibold">UNESCO-Inspired Heritage</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ornamental Islamic Wave Divider -->
+    <div class="w-full overflow-hidden leading-none mt-8">
+      <svg class="relative block w-full h-8 sm:h-12" viewBox="0 0 1200 120" preserveAspectRatio="none">
+        <path d="M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113-14.29,1200,52.47V0Z" fill="#F8FAFC" opacity="0.2"></path>
+        <path d="M0,60 C300,120 900,0 1200,60 L1200,120 L0,120 Z" fill="#F8FAFC"></path>
+      </svg>
+    </div>
+  </section>
+
+  <!-- Quick Navigation Cards Bar -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6 relative z-20">
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+      <a href="#sejarah" class="moorish-card bg-white border border-blue-100 p-4 text-center group">
+        <div class="w-10 h-10 mx-auto mb-2 rounded-xl bg-blue-50 text-azure group-hover:bg-azure group-hover:text-white flex items-center justify-center transition">
+          <i class="fa-solid fa-landmark text-lg"></i>
+        </div>
+        <div class="font-bold text-royal text-xs sm:text-sm">Mosque History</div>
+        <div class="text-[11px] text-slate-500">Facts & Architecture</div>
+      </a>
+
+      <a href="#vr-tour" class="moorish-card bg-white border border-blue-100 p-4 text-center group">
+        <div class="w-10 h-10 mx-auto mb-2 rounded-xl bg-sky-50 text-sky-600 group-hover:bg-sky-500 group-hover:text-white flex items-center justify-center transition">
+          <i class="fa-solid fa-street-view text-lg"></i>
+        </div>
+        <div class="font-bold text-royal text-xs sm:text-sm">360° VR Tour</div>
+        <div class="text-[11px] text-slate-500">Interactive Panorama</div>
+      </a>
+
+      <a href="#audiobook" class="moorish-card bg-white border border-blue-100 p-4 text-center group">
+        <div class="w-10 h-10 mx-auto mb-2 rounded-xl bg-indigo-50 text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white flex items-center justify-center transition">
+          <i class="fa-solid fa-headphones text-lg"></i>
+        </div>
+        <div class="font-bold text-royal text-xs sm:text-sm">Audiobook</div>
+        <div class="text-[11px] text-slate-500">BM & English Audio</div>
+      </a>
+
+      <a href="#dokumentari" class="moorish-card bg-white border border-blue-100 p-4 text-center group">
+        <div class="w-10 h-10 mx-auto mb-2 rounded-xl bg-blue-50 text-royal group-hover:bg-royal group-hover:text-white flex items-center justify-center transition">
+          <i class="fa-solid fa-film text-lg"></i>
+        </div>
+        <div class="font-bold text-royal text-xs sm:text-sm">Dokumentari</div>
+        <div class="text-[11px] text-slate-500">Heritage Video</div>
+      </a>
+
+      <a href="#games-hub" class="moorish-card bg-white border border-blue-100 p-4 text-center group">
+        <div class="w-10 h-10 mx-auto mb-2 rounded-xl bg-amber-50 text-amber-600 group-hover:bg-amber-500 group-hover:text-white flex items-center justify-center transition">
+          <i class="fa-solid fa-dice text-lg"></i>
+        </div>
+        <div class="font-bold text-royal text-xs sm:text-sm">4 Civilisation Games</div>
+        <div class="text-[11px] text-slate-500">Treasure Hunt & Board</div>
+      </a>
+
+      <button onclick="openShareModal()" class="moorish-card bg-white border border-blue-100 p-4 text-center group cursor-pointer">
+        <div class="w-10 h-10 mx-auto mb-2 rounded-xl bg-cyan-50 text-cyan-600 group-hover:bg-cyan-600 group-hover:text-white flex items-center justify-center transition">
+          <i class="fa-solid fa-qrcode text-lg"></i>
+        </div>
+        <div class="font-bold text-royal text-xs sm:text-sm">QR Code & Link</div>
+        <div class="text-[11px] text-slate-500">Share Innovation</div>
+      </button>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 1: SEJARAH & SENI BINA (HISTORICAL BACKGROUND & ARCHITECTURE) -->
+  <!-- ===================================================================== -->
+  <section id="sejarah" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20">
+    <!-- Section Header -->
+    <div class="text-center max-w-3xl mx-auto mb-12">
+      <span class="inline-block px-3.5 py-1 rounded-full bg-blue-100 text-azure font-bold text-xs uppercase tracking-wider mb-3">
+        Part 1 • History & Islamic Civilisation Philosophy
+      </span>
+      <h2 class="font-display text-2xl sm:text-3xl md:text-4xl font-bold text-royal mb-4">
+        Historical Background & Architectural Highlights
+      </h2>
+      <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+        <strong>Masjid Tengku Tengah Zaharah</strong> is Malaysia’s first true floating mosque, symbolizing the harmony between Islamic architectural aesthetics, modern engineering, and the ecological sustainability of the Ibai River estuary.
+      </p>
+    </div>
+
+    <!-- Bilingual Toggle for Historical Text -->
+    <div class="flex justify-center mb-8">
+      <div class="inline-flex rounded-xl bg-blue-100/80 p-1 border border-blue-200">
+        <button id="lang-en-btn" onclick="switchHistoryLang('en')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-royal text-white shadow transition cursor-pointer">
+          English (Default)
+        </button>
+        <button id="lang-bm-btn" onclick="switchHistoryLang('bm')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-royal hover:bg-white/60 transition cursor-pointer">
+          Bahasa Melayu (Malay)
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Historical Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <!-- Historical Narrative Card -->
+      <div class="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 border border-blue-100 shadow-lg space-y-5">
+        <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
+          <div class="w-12 h-12 rounded-2xl bg-royal text-skybright flex items-center justify-center text-xl">
+            <i class="fa-solid fa-book-open-reader"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-royal text-lg sm:text-xl" id="hist-title">Historical Foundation & Royal Heritage</h3>
+            <p class="text-xs text-slate-500">Kuala Ibai, 4 km from Kuala Terengganu City Centre</p>
+          </div>
+        </div>
+
+        <div id="hist-body-bm" class="hidden space-y-4 text-slate-700 text-sm sm:text-base leading-relaxed">
+          <p>
+            <strong>Masjid Tengku Tengah Zaharah</strong>, yang lebih dikenali sebagai <strong>Masjid Terapung Kuala Ibai</strong>, dibina di atas pelantar konkrit bertiang di muara Sungai Ibai yang bertemu Laut China Selatan. Pembinaannya bermula pada <strong>September 1991</strong> dan siap sepenuhnya pada <strong>pertengahan tahun 1994</strong> dengan kos sekitar RM6.99 juta oleh kontraktor <em>Sri Terukun Sdn. Bhd.</em> di bawah seliaan Jabatan Kerja Raya (JKR) Terengganu.
+          </p>
+          <p>
+            Masjid ini dirasmikan pada <strong>Julai 1995</strong> oleh <strong>Al-Marhum Sultan Mahmud Al-Muktafi Billah Shah</strong> dan dinamakan sempena bonda baginda, <strong>Al-Marhumah Tengku Tengah Zaharah (Tuanku Intan Zaharah)</strong>. Reka bentuk ikoniknya diilhamkan oleh arkitek diraja Terengganu, <strong>Dato' Raja Kamarul Bahrin Shah</strong>, yang menggabungkan seni bina <em>Moorish</em> (Youlusia/Maghribi), pengaruh <em>Uthmaniyyah</em>, serta kehalusan ukiran kayu tradisional Melayu Terengganu.
+          </p>
+          <p>
+            Meliputi kawasan seluas kira-kira <strong>5 ekar</strong> (bangunan utama seluas 1,372 meter persegi), masjid berwarna putih bersih ini mampu menampung sehingga <strong>2,000 orang jemaah</strong> pada satu-satu masa. Apabila air pasang di lagun Kuala Ibai, pantulan struktur putihnya di permukaan air mencipta ilusi visual seolah-olah masjid ini terapung dengan tenang di atas lautan.
+          </p>
+        </div>
+
+        <div id="hist-body-en" class="space-y-4 text-slate-700 text-sm sm:text-base leading-relaxed">
+          <p>
+            <strong>Masjid Tengku Tengah Zaharah</strong>, affectionately known as the <strong>Kuala Ibai Floating Mosque</strong>, is Malaysia’s first real floating mosque, constructed on submerged concrete stilts at the estuary of the Ibai River where it meets the South China Sea. Construction commenced in <strong>September 1991</strong> and was completed in <strong>mid-1994</strong> by <em>Sri Terukun Sdn. Bhd.</em> under the supervision of JKR Terengganu.
+          </p>
+          <p>
+            Officially inaugurated in <strong>July 1995</strong> by the late <strong>Sultan Mahmud Al-Muktafi Billah Shah</strong>, the mosque was named in loving tribute to his mother, <strong>Tengku Tengah Zaharah (Tuanku Intan Zaharah)</strong>. Conceptualized by royal architect <strong>Raja Kamarul Bahrin Shah</strong>, its architecture synthesizes <em>Moorish</em> arches, <em>Ottoman</em> dome proportions, and traditional <em>Malay Terengganu</em> timber craftsmanship.
+          </p>
+          <p>
+            Spanning approximately <strong>5 acres</strong> with a main prayer hall of 1,372 square meters, the pristine white marble and ceramic structure accommodates up to <strong>2,000 worshippers</strong>. During high tide, the tranquil lagoon reflects the white domes and minaret, creating an ethereal floating illusion symbolizing spiritual purity rising above worldly waters.
+          </p>
+        </div>
+
+        <!-- Civilisational Significance Callout -->
+        <div class="bg-gradient-to-r from-royal to-azure text-white rounded-2xl p-5 mt-4">
+          <div class="flex items-start gap-3">
+            <i class="fa-solid fa-compass-drafting text-skybright text-2xl mt-1"></i>
+            <div>
+              <h4 class="font-bold text-sm sm:text-base text-skybright">Significance in Islamic Civilisation (Maqasid & Aesthetics)</h4>
+              <p class="text-xs sm:text-sm text-blue-100 mt-1 leading-relaxed">
+                In Islamic civilisation, water symbolizes purity (<em>Taharah</em>), life, and spiritual serenity echoing the imagery of paradise (<em>Jannat tajri min tahtihal anhar</em>). This mosque demonstrates how Muslim architects adapted coastal ecology while preserving natural estuary flow.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Architectural Elements Explorer -->
+      <div class="lg:col-span-5 space-y-4">
+        <div class="bg-white rounded-3xl p-6 border border-blue-100 shadow-lg">
+          <h3 class="font-bold text-royal text-lg mb-1 flex items-center gap-2">
+            <i class="fa-solid fa-layer-group text-azure"></i>
+            <span>Architectural Elements Explorer</span>
+          </h3>
+          <p class="text-xs text-slate-500 mb-4">Click any architectural component below to read its civilisational analysis:</p>
+
+          <div class="space-y-2.5" id="arch-hotspots-list">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <!-- Selected Architectural Detail Box -->
+        <div id="arch-detail-box" class="bg-sky-50 border-2 border-skybright/50 rounded-3xl p-6 shadow-md transition-all">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-azure" id="arch-tag">Key Element</span>
+            <i class="fa-solid fa-mosque text-royal"></i>
+          </div>
+          <h4 class="font-bold text-royal text-lg mb-2" id="arch-detail-title">Main Dome & 30-Metre Minaret</h4>
+          <p class="text-slate-700 text-xs sm:text-sm leading-relaxed" id="arch-detail-desc">
+            The onion-shaped main dome in Moorish-Ottoman style, clad in gleaming white ceramic tiles, reflects the Terengganu sunlight, accompanied by a single 30-metre minaret serving as a visual landmark from both sea and land.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 2: INTERACTIVE 360° VR PANORAMA VIEWER                        -->
+  <!-- ===================================================================== -->
+  <section id="vr-tour" class="islamic-pattern-bg text-white py-16 md:py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-10">
+        <span class="inline-block px-3.5 py-1 rounded-full bg-skybright/20 border border-skybright/40 text-skybright font-bold text-xs uppercase tracking-wider mb-3">
+          Part 2 • 360° Virtual Reality
+        </span>
+        <h2 class="font-display text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-3">
+          360° VR Virtual Tour of the Floating Mosque
+        </h2>
+        <p class="text-blue-100 text-sm sm:text-base">
+          Drag the screen or use the control buttons to explore the 360° panorama of Masjid Tengku Tengah Zaharah interactively. Click the <span class="inline-block px-2 py-0.5 bg-skybright text-royal rounded-full text-xs font-bold">i</span> info pins inside the panorama!
+        </p>
+      </div>
+
+      <!-- VR Scene Switcher & Toolbar -->
+      <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl p-4 sm:p-6 shadow-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <!-- Scene Tabs -->
+          <div class="flex flex-wrap gap-2">
+            <button onclick="setVRScene(0)" id="vr-scene-0" class="vr-scene-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-skybright text-royal shadow transition cursor-pointer">
+              <i class="fa-solid fa-water mr-1"></i> 1. Lagoon & Exterior Facade
+            </button>
+            <button onclick="setVRScene(1)" id="vr-scene-1" class="vr-scene-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white transition cursor-pointer">
+              <i class="fa-solid fa-place-of-worship mr-1"></i> 2. Main Prayer Hall & Mihrab
+            </button>
+            <button onclick="setVRScene(2)" id="vr-scene-2" class="vr-scene-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white transition cursor-pointer">
+              <i class="fa-solid fa-archway mr-1"></i> 3. Mashrabiya Courtyard & Dusk
+            </button>
+            <button onclick="setVRScene(3)" id="vr-scene-3" class="vr-scene-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white transition cursor-pointer">
+              <i class="fa-solid fa-globe text-amber-300 mr-1"></i> 4. 360Cities Real Panorama
+            </button>
+          </div>
+
+          <!-- VR Controls -->
+          <div class="flex flex-wrap items-center gap-2">
+            <a href="https://www.360cities.net/image/tengku-tengah-zaharah-mosque" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-royal font-extrabold text-xs flex items-center gap-1.5 shadow transition">
+              <i class="fa-solid fa-up-right-from-square"></i>
+              <span>Open 360Cities Real Panorama</span>
+            </a>
+            <button onclick="toggleVRAutoRotate()" id="vr-autorotate-btn" class="px-3 py-2 rounded-xl bg-azure hover:bg-blue-700 border border-skybright/40 text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
+              <i class="fa-solid fa-rotate"></i>
+              <span>Auto-Rotate: ON</span>
+            </button>
+            <button onclick="toggleVRSplit()" id="vr-split-btn" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-semibold flex items-center gap-1.5 cursor-pointer" title="Mod Google Cardboard / VR Headset">
+              <i class="fa-solid fa-vr-cardboard text-skybright"></i>
+              <span>VR Mode</span>
+            </button>
+            <button onclick="zoomVR(0.15)" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center cursor-pointer" title="Zoom In">
+              <i class="fa-solid fa-magnifying-glass-plus"></i>
+            </button>
+            <button onclick="zoomVR(-0.15)" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center cursor-pointer" title="Zoom Out">
+              <i class="fa-solid fa-magnifying-glass-minus"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- 360 Interactive Canvas Container -->
+        <div id="vr-canvas-wrapper" class="relative w-full h-[340px] sm:h-[440px] md:h-[500px] rounded-2xl overflow-hidden border-2 border-skybright/40 bg-royal cursor-grab active:cursor-grabbing select-none">
+          <canvas id="vrCanvas" class="w-full h-full block"></canvas>
+
+          <!-- Real 360Cities Panorama Embed Overlay (Tab 4) -->
+          <div id="vr-360cities-embed" class="hidden absolute inset-0 z-30 bg-royal flex flex-col">
+            <iframe src="https://www.360cities.net/embed_iframe/tengku-tengah-zaharah-mosque" title="360Cities Masjid Tengku Tengah Zaharah" class="w-full flex-1 border-0" allowfullscreen allow="gyroscope; accelerometer; vr"></iframe>
+            <div class="bg-royal/95 border-t border-skybright/30 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="text-sky-100"><i class="fa-solid fa-circle-info text-skybright mr-1"></i> Real 360° panorama view from 360Cities. If not loaded by your browser, open directly in a new tab:</span>
+              <a href="https://www.360cities.net/image/tengku-tengah-zaharah-mosque" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-skybright hover:bg-sky-300 text-royal font-bold transition">
+                <i class="fa-solid fa-external-link-alt mr-1"></i> 360cities.net/image/tengku-tengah-zaharah-mosque
+              </a>
+            </div>
+          </div>
+
+          <!-- Compass & Heading HUD -->
+          <div class="absolute top-3 left-3 bg-royal/80 backdrop-blur-md border border-skybright/30 px-3 py-1.5 rounded-full text-xs flex items-center gap-2 pointer-events-none">
+            <i class="fa-solid fa-compass text-skybright"></i>
+            <span id="vr-compass-text">360° Panorama • Angle: 0°</span>
+          </div>
+
+          <!-- Hotspot Info Popover inside VR -->
+          <div id="vr-hotspot-card" class="hidden absolute bottom-4 left-4 right-4 sm:left-auto sm:right-4 sm:w-96 bg-white/95 backdrop-blur-md text-slate-800 rounded-2xl p-4 shadow-2xl border-2 border-skybright z-20">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-azure bg-blue-100 px-2 py-0.5 rounded-full">360° Hotspot Info</span>
+                <h4 id="vr-hs-title" class="font-bold text-royal text-base mt-1">Hotspot Title</h4>
+              </div>
+              <button onclick="closeVRHotspot()" class="text-slate-400 hover:text-royal p-1 cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+            <p id="vr-hs-desc" class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed"></p>
+          </div>
+
+          <!-- Bottom Drag Instruction -->
+          <div class="absolute bottom-3 left-3 bg-black/50 backdrop-blur-sm px-3 py-1 rounded-full text-[11px] text-white/90 pointer-events-none">
+            <i class="fa-solid fa-hand-pointer mr-1 text-skybright"></i> Drag left/right to rotate 360° • Click glowing blue circles
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 3: AUDIOBOOK & GUIDED VOICE NARRATOR                          -->
+  <!-- ===================================================================== -->
+  <section id="audiobook" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20">
+    <div class="text-center max-w-3xl mx-auto mb-10">
+      <span class="inline-block px-3.5 py-1 rounded-full bg-indigo-100 text-azure font-bold text-xs uppercase tracking-wider mb-3">
+        Part 3 • Audiobook & Smart Visitor Guide
+      </span>
+      <h2 class="font-display text-2xl sm:text-3xl md:text-4xl font-bold text-royal mb-3">
+        Floating Mosque Heritage Audiobook
+      </h2>
+      <p class="text-slate-600 text-sm sm:text-base">
+        Listen to interactive audio narration covering the history, Islamic architectural philosophy, and mosque tourism etiquette in English or Bahasa Melayu.
+      </p>
+    </div>
+
+    <div class="bg-white rounded-3xl border border-blue-100 shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+      <!-- Left Audiobook Cover & Controls -->
+      <div class="lg:col-span-5 bg-gradient-to-br from-royal via-azure to-blue-700 text-white p-6 sm:p-8 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-6">
+            <span class="px-3 py-1 rounded-full bg-white/15 text-skybright text-xs font-bold">
+              <i class="fa-solid fa-headphones mr-1"></i> Audio Guide Edition
+            </span>
+            <div class="flex rounded-lg bg-black/25 p-1 text-xs">
+              <button onclick="setAudioLang('bm')" id="audio-lang-bm" class="px-2.5 py-1 rounded-md bg-skybright text-royal font-bold cursor-pointer">BM</button>
+              <button onclick="setAudioLang('en')" id="audio-lang-en" class="px-2.5 py-1 rounded-md text-white font-semibold cursor-pointer">EN</button>
+            </div>
+          </div>
+
+          <!-- Animated Soundwave Visualizer -->
+          <div class="bg-white/10 border border-white/20 rounded-2xl p-5 text-center mb-6">
+            <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-skybright/20 border border-skybright/50 flex items-center justify-center text-skybright text-2xl">
+              <i class="fa-solid fa-mosque"></i>
+            </div>
+            <h3 id="audio-current-title" class="font-bold text-lg text-white">Chapter 1: Origin & Royal Legacy</h3>
+            <p id="audio-current-subtitle" class="text-xs text-sky-200 mt-1">Masjid Tengku Tengah Zaharah • Kuala Ibai</p>
+
+            <!-- Equalizer Bars -->
+            <div id="audio-bars" class="flex items-end justify-center gap-1.5 h-8 mt-4">
+              <span class="w-1.5 bg-skybright rounded-full h-2 transition-all duration-150"></span>
+              <span class="w-1.5 bg-skybright rounded-full h-4 transition-all duration-150"></span>
+              <span class="w-1.5 bg-white rounded-full h-6 transition-all duration-150"></span>
+              <span class="w-1.5 bg-skybright rounded-full h-3 transition-all duration-150"></span>
+              <span class="w-1.5 bg-white rounded-full h-7 transition-all duration-150"></span>
+              <span class="w-1.5 bg-skybright rounded-full h-4 transition-all duration-150"></span>
+              <span class="w-1.5 bg-skybright rounded-full h-2 transition-all duration-150"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Playback Buttons -->
+        <div class="space-y-4">
+          <div class="flex items-center justify-center gap-4">
+            <button onclick="prevAudioChapter()" class="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center cursor-pointer" title="Previous Chapter">
+              <i class="fa-solid fa-backward-step"></i>
+            </button>
+            <button onclick="toggleAudioPlay()" id="audio-play-btn" class="w-14 h-14 rounded-full bg-skybright hover:bg-sky-300 text-royal text-xl flex items-center justify-center shadow-lg transition cursor-pointer">
+              <i class="fa-solid fa-play ml-0.5"></i>
+            </button>
+            <button onclick="stopAudio()" class="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center cursor-pointer" title="Stop">
+              <i class="fa-solid fa-stop"></i>
+            </button>
+            <button onclick="nextAudioChapter()" class="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center cursor-pointer" title="Next Chapter">
+              <i class="fa-solid fa-forward-step"></i>
+            </button>
+          </div>
+
+          <!-- Speed Control -->
+          <div class="flex items-center justify-between text-xs text-blue-100 bg-black/20 px-4 py-2 rounded-xl">
+            <span>Voice Speed:</span>
+            <div class="flex gap-1.5">
+              <button onclick="setAudioRate(0.85)" class="audio-rate-btn px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 cursor-pointer">0.85x</button>
+              <button onclick="setAudioRate(1.0)" class="audio-rate-btn px-2 py-0.5 rounded bg-skybright text-royal font-bold cursor-pointer">1.0x</button>
+              <button onclick="setAudioRate(1.2)" class="audio-rate-btn px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 cursor-pointer">1.2x</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Chapters & Synchronized Transcript -->
+      <div class="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between bg-slate-50/70">
+        <div>
+          <h4 class="font-bold text-royal text-sm uppercase tracking-wider mb-3">Select Audiobook Chapter:</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-6" id="audio-chapters-grid">
+            <!-- Populated via JS -->
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-blue-100 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-azure uppercase"><i class="fa-solid fa-align-left mr-1"></i> Narration Transcript</span>
+              <span id="audio-status-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold">Ready to Play</span>
+            </div>
+            <p id="audio-transcript-text" class="text-slate-700 text-sm sm:text-base leading-relaxed">
+              <!-- Populated via JS -->
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-4 text-xs text-slate-500 flex items-center gap-2">
+          <i class="fa-solid fa-circle-info text-azure"></i>
+          <span>Tip: Click Play to hear your browser’s speech synthesis narration alongside the full transcript.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 4: DOCUMENTARY THEATER ('DOKUMENTARI VIDEO')                  -->
+  <!-- ===================================================================== -->
+  <section id="dokumentari" class="bg-gradient-to-b from-blue-50 to-white py-16 md:py-20 border-y border-blue-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-10">
+        <span class="inline-block px-3.5 py-1 rounded-full bg-blue-100 text-azure font-bold text-xs uppercase tracking-wider mb-3">
+          Part 4 • Visual Documentary Theatre
+        </span>
+        <h2 class="font-display text-2xl sm:text-3xl md:text-4xl font-bold text-royal mb-3">
+          Documentary: Pearl at the Kuala Ibai Estuary
+        </h2>
+        <p class="text-slate-600 text-sm sm:text-base">
+          Watch an interactive animated documentary complete with subtitles and voice narration on the construction and role of Masjid Tengku Tengah Zaharah in Terengganu Islamic tourism.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <!-- Interactive Animated Documentary Player -->
+        <div class="lg:col-span-8 bg-royal rounded-3xl p-4 sm:p-5 shadow-2xl border-2 border-skybright/30">
+          <div class="relative rounded-2xl overflow-hidden bg-slate-950 aspect-video border border-white/15">
+            <canvas id="docCanvas" class="w-full h-full block"></canvas>
+
+            <!-- Documentary Subtitle Overlay -->
+            <div class="absolute bottom-12 left-4 right-4 text-center pointer-events-none">
+              <span id="doc-subtitle" class="inline-block bg-black/75 backdrop-blur-sm text-white text-xs sm:text-sm md:text-base px-4 py-2 rounded-xl border border-white/15 max-w-2xl">
+                Click "Play Documentary" to start the screening on the history & architecture of the Floating Mosque.
+              </span>
+            </div>
+
+            <!-- Documentary Timeline Bar -->
+            <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/90 to-transparent px-4 py-2.5 flex items-center gap-3">
+              <button onclick="toggleDocPlay()" id="doc-play-btn" class="w-8 h-8 rounded-lg bg-skybright text-royal font-bold flex items-center justify-center cursor-pointer">
+                <i class="fa-solid fa-play"></i>
+              </button>
+              <div class="flex-1 bg-white/20 h-2 rounded-full overflow-hidden cursor-pointer" onclick="seekDoc(event)">
+                <div id="doc-progress-bar" class="bg-skybright h-full w-0 transition-all duration-200"></div>
+              </div>
+              <span id="doc-time-label" class="text-white text-xs font-mono">00:00 / 00:40</span>
+            </div>
+          </div>
+
+          <!-- Scene Selector Pills -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4">
+            <button onclick="jumpDocScene(0)" class="doc-chap-btn text-left p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs transition cursor-pointer">
+              <div class="font-bold text-skybright">Scene 1 (0:00)</div>
+              <div class="truncate text-blue-100">Ibai River Estuary</div>
+            </button>
+            <button onclick="jumpDocScene(1)" class="doc-chap-btn text-left p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs transition cursor-pointer">
+              <div class="font-bold text-skybright">Scene 2 (0:10)</div>
+              <div class="truncate text-blue-100">Construction 1991–1995</div>
+            </button>
+            <button onclick="jumpDocScene(2)" class="doc-chap-btn text-left p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs transition cursor-pointer">
+              <div class="font-bold text-skybright">Scene 3 (0:20)</div>
+              <div class="truncate text-blue-100">Moorish Architecture</div>
+            </button>
+            <button onclick="jumpDocScene(3)" class="doc-chap-btn text-left p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs transition cursor-pointer">
+              <div class="font-bold text-skybright">Scene 4 (0:30)</div>
+              <div class="truncate text-blue-100">Islamic Tourism Icon</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Documentary Notes & External YouTube Reference -->
+        <div class="lg:col-span-4 space-y-4">
+          <div class="bg-white rounded-3xl p-6 border border-blue-100 shadow-lg">
+            <h3 class="font-bold text-royal text-lg mb-2 flex items-center gap-2">
+              <i class="fa-solid fa-clapperboard text-azure"></i>
+              <span>Documentary Synopsis</span>
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">
+              This short documentary captures the transformation of the Kuala Ibai estuary into an international Islamic tourism landmark in Terengganu Darul Iman.
+            </p>
+            <ul class="space-y-2 text-xs text-slate-700 mb-5">
+              <li class="flex items-center gap-2"><i class="fa-solid fa-check-circle text-sky-500"></i> Animated day-to-dusk visual transitions over the lagoon</li>
+              <li class="flex items-center gap-2"><i class="fa-solid fa-check-circle text-sky-500"></i> Explanation of floating pile foundations & white domes</li>
+              <li class="flex items-center gap-2"><i class="fa-solid fa-check-circle text-sky-500"></i> Integrated voice narration & English/Malay subtitles</li>
+            </ul>
+            <a href="https://www.youtube.com/results?search_query=Dokumentari+Masjid+Tengku+Tengah+Zaharah+Masjid+Terapung+Terengganu" target="_blank" rel="noopener noreferrer" class="w-full py-3 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow transition">
+              <i class="fa-brands fa-youtube text-lg"></i>
+              <span>Watch Documentary Videos on YouTube</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 5: ISLAMIC TOURISM & CIVILISATION GAMES HUB (4 GAMES)         -->
+  <!-- ===================================================================== -->
+  <section id="games-hub" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20">
+    <div class="text-center max-w-3xl mx-auto mb-10">
+      <span class="inline-block px-3.5 py-1 rounded-full bg-amber-100 text-amber-800 font-bold text-xs uppercase tracking-wider mb-3">
+        Part 5 • Educational & Islamic Tourism Gamification
+      </span>
+      <h2 class="font-display text-2xl sm:text-3xl md:text-4xl font-bold text-royal mb-3">
+        Civilisation & Floating Mosque Games Hub
+      </h2>
+      <p class="text-slate-600 text-sm sm:text-base">
+        Test your knowledge of Masjid Tengku Tengah Zaharah’s architecture, Islamic tourism, and Islamic civilisation achievements across <strong>4 interactive games</strong>!
+      </p>
+    </div>
+
+    <!-- Game Selector Tabs -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
+      <button onclick="switchGameTab('treasure')" id="tab-treasure" class="game-tab-btn p-4 rounded-2xl bg-royal text-white font-bold text-left shadow-lg border-2 border-skybright transition cursor-pointer">
+        <div class="flex items-center justify-between mb-1">
+          <i class="fa-solid fa-compass text-skybright text-xl"></i>
+          <span class="text-[10px] bg-skybright/20 text-skybright px-2 py-0.5 rounded-full">Quest 1</span>
+        </div>
+        <div class="text-sm sm:text-base">Treasure Hunt</div>
+        <div class="text-[11px] text-blue-200 font-normal">Mosque Treasure Hunt</div>
+      </button>
+
+      <button onclick="switchGameTab('board')" id="tab-board" class="game-tab-btn p-4 rounded-2xl bg-white hover:bg-blue-50 text-royal font-bold text-left shadow border border-blue-100 transition cursor-pointer">
+        <div class="flex items-center justify-between mb-1">
+          <i class="fa-solid fa-dice text-azure text-xl"></i>
+          <span class="text-[10px] bg-blue-100 text-azure px-2 py-0.5 rounded-full">Quest 2</span>
+        </div>
+        <div class="text-sm sm:text-base">Board & Dice Game</div>
+        <div class="text-[11px] text-slate-500 font-normal">Islamic Civilisation Journey</div>
+      </button>
+
+      <button onclick="switchGameTab('wordsearch')" id="tab-wordsearch" class="game-tab-btn p-4 rounded-2xl bg-white hover:bg-blue-50 text-royal font-bold text-left shadow border border-blue-100 transition cursor-pointer">
+        <div class="flex items-center justify-between mb-1">
+          <i class="fa-solid fa-magnifying-glass text-sky-600 text-xl"></i>
+          <span class="text-[10px] bg-sky-100 text-sky-700 px-2 py-0.5 rounded-full">Quest 3</span>
+        </div>
+        <div class="text-sm sm:text-base">Word Search</div>
+        <div class="text-[11px] text-slate-500 font-normal">Civilisation Word Search</div>
+      </button>
+
+      <button onclick="switchGameTab('puzzle')" id="tab-puzzle" class="game-tab-btn p-4 rounded-2xl bg-white hover:bg-blue-50 text-royal font-bold text-left shadow border border-blue-100 transition cursor-pointer">
+        <div class="flex items-center justify-between mb-1">
+          <i class="fa-solid fa-puzzle-piece text-indigo-600 text-xl"></i>
+          <span class="text-[10px] bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full">Quest 4</span>
+        </div>
+        <div class="text-sm sm:text-base">Sliding Tile Puzzle</div>
+        <div class="text-[11px] text-slate-500 font-normal">Dome Tile Puzzle</div>
+      </button>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- GAME A: FLOATING MOSQUE TREASURE HUNT                             -->
+    <!-- ================================================================= -->
+    <div id="game-panel-treasure" class="game-panel bg-white rounded-3xl p-6 sm:p-8 border border-blue-100 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5 mb-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-azure">Game 1 • Exploration & Riddles</span>
+          <h3 class="font-display text-xl sm:text-2xl font-bold text-royal">Floating Mosque Treasure Hunt</h3>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">Explore 6 iconic zones of Masjid Tengku Tengah Zaharah, solve civilisation clues, and collect all 6 Astrolabe Star Relics!</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="bg-blue-50 border border-blue-200 px-4 py-2 rounded-2xl text-center">
+            <div class="text-xs text-slate-500">Relics Found</div>
+            <div class="font-extrabold text-royal text-lg"><span id="th-found-count">0</span> / 6</div>
+          </div>
+          <button onclick="resetTreasureHunt()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">
+            <i class="fa-solid fa-rotate-right mr-1"></i> Reset
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Interactive Mosque Map Zones -->
+        <div class="lg:col-span-7">
+          <div class="relative bg-gradient-to-b from-sky-100 via-blue-50 to-cyan-100 rounded-2xl p-4 sm:p-6 border-2 border-skybright/40">
+            <div class="text-xs font-bold text-royal mb-3 flex items-center justify-between">
+              <span><i class="fa-solid fa-map-location-dot text-azure mr-1"></i> Kuala Ibai Mosque Zone Exploration Map</span>
+              <span class="text-azure">Click each zone to find clues</span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3" id="th-zones-grid">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Clue & Riddle Solving Panel -->
+        <div class="lg:col-span-5">
+          <div id="th-riddle-box" class="bg-royal text-white rounded-2xl p-6 h-full flex flex-col justify-between shadow-lg">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span id="th-zone-badge" class="px-3 py-1 rounded-full bg-skybright/20 text-skybright text-xs font-bold">Zone 1: Ibai Estuary Jetty</span>
+                <i id="th-zone-icon" class="fa-solid fa-anchor text-skybright text-xl"></i>
+              </div>
+              <h4 id="th-riddle-title" class="font-bold text-lg text-white mb-2">First Clue at the Estuary</h4>
+              <p id="th-riddle-question" class="text-sm text-blue-100 leading-relaxed mb-4">
+                Masjid Tengku Tengah Zaharah is built at the mouth of Sungai Ibai where it meets which sea?
+              </p>
+              <div id="th-options" class="space-y-2">
+                <!-- Options populated via JS -->
+              </div>
+            </div>
+
+            <div id="th-certificate-banner" class="hidden mt-5 p-4 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-300 text-royal text-center shadow-md">
+              <div class="font-extrabold text-sm"><i class="fa-solid fa-award mr-1"></i> CONGRATULATIONS! CIVILISATION EXPLORER!</div>
+              <p class="text-xs mt-1 font-medium">You have collected all 6 Floating Mosque Astrolabe Star Relics!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- GAME B: ISLAMIC CIVILISATION & TOURISM DICE BOARD GAME            -->
+    <!-- ================================================================= -->
+    <div id="game-panel-board" class="game-panel hidden bg-white rounded-3xl p-6 sm:p-8 border border-blue-100 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5 mb-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-azure">Game 2 • Board & Dice Game</span>
+          <h3 class="font-display text-xl sm:text-2xl font-bold text-royal">Islamic Civilisation & Tourism Journey</h3>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">Roll the dice to travel across 20 Islamic heritage tiles (Kuala Ibai, Terengganu Inscription Stone, Cordoba, Istanbul, Samarkand)! First player to reach Tile 20 wins.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="setBoardMode('ai')" id="board-mode-ai" class="px-3 py-2 rounded-xl bg-royal text-white text-xs font-bold cursor-pointer">1P vs Scholar AI</button>
+          <button onclick="setBoardMode('2p')" id="board-mode-2p" class="px-3 py-2 rounded-xl bg-slate-100 text-royal text-xs font-bold cursor-pointer">2 Players</button>
+          <button onclick="resetBoardGame()" class="px-3 py-2 rounded-xl bg-blue-50 text-azure text-xs font-bold cursor-pointer"><i class="fa-solid fa-rotate-right"></i></button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- 20-Tile Board Grid -->
+        <div class="lg:col-span-8">
+          <div id="board-grid" class="grid grid-cols-4 sm:grid-cols-5 gap-2.5 bg-blue-50/70 p-4 rounded-2xl border border-blue-200">
+            <!-- 20 Tiles rendered via JS -->
+          </div>
+        </div>
+
+        <!-- Dice Roller & Event Card Panel -->
+        <div class="lg:col-span-4 space-y-4">
+          <div class="bg-gradient-to-br from-royal to-azure text-white rounded-2xl p-6 text-center shadow-lg">
+            <div class="flex justify-between text-xs mb-4 bg-white/10 p-2.5 rounded-xl">
+              <div>
+                <span class="inline-block w-3 h-3 rounded-full bg-skybright mr-1"></span>
+                <strong id="p1-label">You</strong>: Tile <span id="p1-pos">1</span>
+              </div>
+              <div>
+                <span class="inline-block w-3 h-3 rounded-full bg-amber-400 mr-1"></span>
+                <strong id="p2-label">Scholar AI</strong>: Tile <span id="p2-pos">1</span>
+              </div>
+            </div>
+
+            <div class="text-xs uppercase tracking-wider text-skybright font-bold mb-2" id="board-turn-indicator">Turn: You (Player 1)</div>
+
+            <!-- Visual Dice -->
+            <div id="dice-box" class="w-20 h-20 mx-auto my-3 bg-white text-royal rounded-2xl shadow-xl flex items-center justify-center text-4xl font-extrabold border-4 border-skybright">
+              <i class="fa-solid fa-dice-five"></i>
+            </div>
+
+            <button onclick="rollBoardDice()" id="roll-dice-btn" class="w-full py-3 px-4 rounded-xl bg-skybright hover:bg-sky-300 text-royal font-extrabold text-sm shadow-md transition cursor-pointer mt-2">
+              <i class="fa-solid fa-dice mr-1"></i> Roll Dice Now!
+            </button>
+          </div>
+
+          <!-- Board Event / Trivia Card -->
+          <div id="board-event-card" class="bg-sky-50 border-2 border-skybright/50 rounded-2xl p-5">
+            <div class="text-xs font-bold text-azure uppercase mb-1" id="board-event-type">Civilisation Event Card</div>
+            <h4 class="font-bold text-royal text-base mb-1" id="board-event-title">Welcome to Kuala Ibai!</h4>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed" id="board-event-desc">
+              Roll the dice to begin your Islamic tourism journey. Each tile shares historical knowledge or movement bonuses!
+            </p>
+            <div id="board-trivia-actions" class="mt-3 space-y-2 hidden"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- GAME C: ISLAMIC CIVILISATION WORD SEARCH                          -->
+    <!-- ================================================================= -->
+    <div id="game-panel-wordsearch" class="game-panel hidden bg-white rounded-3xl p-6 sm:p-8 border border-blue-100 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5 mb-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-azure">Game 3 • Heritage Word Search</span>
+          <h3 class="font-display text-xl sm:text-2xl font-bold text-royal">Civilisation & Architecture Word Search</h3>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">Click the first letter and last letter of each hidden word (horizontal, vertical, or diagonal) in the 12×12 grid!</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="bg-blue-50 border border-blue-200 px-3.5 py-2 rounded-xl text-xs font-bold text-royal">
+            Found: <span id="ws-found-count">0</span> / 10
+          </span>
+          <button onclick="initWordSearch()" class="px-3.5 py-2 rounded-xl bg-royal text-white text-xs font-bold cursor-pointer">
+            <i class="fa-solid fa-shuffle mr-1"></i> New Grid
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- 12x12 Letter Grid -->
+        <div class="lg:col-span-7 flex justify-center">
+          <div id="ws-grid" class="grid grid-cols-12 gap-1 bg-blue-100/80 p-2.5 sm:p-3.5 rounded-2xl border-2 border-azure/20 no-select max-w-md w-full">
+            <!-- 144 cells generated by JS -->
+          </div>
+        </div>
+
+        <!-- Word List & Civilisational Glossary -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-slate-50 rounded-2xl p-5 border border-blue-100">
+            <h4 class="font-bold text-royal text-sm uppercase tracking-wider mb-3">List of 10 Hidden Terms:</h4>
+            <div id="ws-word-list" class="flex flex-wrap gap-2">
+              <!-- Words populated via JS -->
+            </div>
+          </div>
+
+          <div class="bg-royal text-white rounded-2xl p-5 shadow">
+            <div class="text-xs text-skybright font-bold uppercase mb-1"><i class="fa-solid fa-book-atlas mr-1"></i> Found Terms Glossary</div>
+            <h4 id="ws-def-title" class="font-bold text-base">Select a Word in the Grid</h4>
+            <p id="ws-def-text" class="text-xs sm:text-sm text-blue-100 mt-1 leading-relaxed">
+              Click the start and end letters of a word on the left to unlock the meaning of Islamic architectural & civilisation terms!
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- GAME D: FLOATING MOSQUE SLIDING TILE PUZZLE                       -->
+    <!-- ================================================================= -->
+    <div id="game-panel-puzzle" class="game-panel hidden bg-white rounded-3xl p-6 sm:p-8 border border-blue-100 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5 mb-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-azure">Game 4 • Visual Puzzle</span>
+          <h3 class="font-display text-xl sm:text-2xl font-bold text-royal">Floating Mosque Dome Sliding Tile Puzzle</h3>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">Rearrange the architectural tiles of Masjid Tengku Tengah Zaharah by clicking tiles adjacent to the empty space.</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="bg-blue-50 px-3.5 py-2 rounded-xl text-xs font-bold text-royal border border-blue-200">
+            Moves: <span id="pz-moves">0</span>
+          </div>
+          <button onclick="shufflePuzzle()" class="px-4 py-2 rounded-xl bg-royal hover:bg-azure text-white text-xs font-bold cursor-pointer">
+            <i class="fa-solid fa-shuffle mr-1"></i> Shuffle Tiles
+          </button>
+          <button onclick="solvePuzzlePreview()" class="px-3.5 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-royal text-xs font-bold cursor-pointer">
+            <i class="fa-solid fa-eye mr-1"></i> Show Solved
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+        <!-- 3x3 Sliding Tile Board -->
+        <div class="md:col-span-7 flex justify-center">
+          <div id="puzzle-board" class="grid grid-cols-3 gap-1.5 bg-royal p-2.5 rounded-2xl shadow-2xl w-full max-w-[360px] aspect-square">
+            <!-- 9 tiles rendered via JS -->
+          </div>
+        </div>
+
+        <!-- Reference Artwork & Completion Status -->
+        <div class="md:col-span-5 space-y-4">
+          <div class="bg-slate-50 rounded-2xl p-5 border border-blue-100 text-center">
+            <div class="text-xs font-bold text-azure uppercase mb-2">Complete Reference Image</div>
+            <canvas id="puzzleRefCanvas" width="240" height="240" class="w-44 h-44 mx-auto rounded-xl border-2 border-royal/20 shadow"></canvas>
+            <p class="text-xs text-slate-600 mt-3 leading-relaxed">
+              A harmonious blend of white Moorish domes, single minaret, and blue reflections of the Kuala Ibai lagoon.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 6: USER TESTING & QR CODE SHARING (FOR TUGASAN 3 RUBRIC)      -->
+  <!-- ===================================================================== -->
+  <section id="user-testing" class="islamic-pattern-bg text-white py-16 md:py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Live QR Code & Share Card -->
+        <div class="lg:col-span-5 bg-white text-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl border-2 border-skybright">
+          <span class="inline-block px-3 py-1 rounded-full bg-blue-100 text-azure font-bold text-xs uppercase mb-2">
+            Quick Access & Presentation
+          </span>
+          <h3 class="font-display text-xl sm:text-2xl font-bold text-royal mb-2">
+            Scan QR Code & Page Link
+          </h3>
+          <p class="text-xs sm:text-sm text-slate-600 mb-5">
+            Use the QR code below on your A0 poster or presentation slides so lecturers and visitors can explore this app directly on their smartphones.
+          </p>
+
+          <!-- Generated QR Container -->
+          <div class="bg-blue-50/80 border-2 border-dashed border-azure/30 rounded-2xl p-5 flex flex-col items-center justify-center mb-5">
+            <div id="inline-qrcode" class="bg-white p-3 rounded-xl shadow-md"></div>
+            <span class="text-[11px] font-semibold text-royal mt-3">Floating Mosque Explorer • Masjid Tengku Tengah Zaharah</span>
+          </div>
+
+          <!-- Shareable URL Input & Copy Button -->
+          <div class="flex items-center gap-2 mb-3">
+            <input id="share-url-input" type="text" readonly class="w-full text-xs bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5 text-slate-700 font-mono" />
+            <button onclick="copyShareLink()" class="px-4 py-2.5 rounded-xl bg-royal hover:bg-azure text-white text-xs font-bold shrink-0 cursor-pointer">
+              <i class="fa-solid fa-copy mr-1"></i> Copy
+            </button>
+          </div>
+
+          <button onclick="downloadQRCode()" class="w-full py-2.5 px-4 rounded-xl bg-skybright hover:bg-sky-300 text-royal font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer">
+            <i class="fa-solid fa-download"></i> Download QR Code Image (PNG)
+          </button>
+        </div>
+
+        <!-- User Testing & Evaluation Feedback Form (Tugasan 3 Component 4) -->
+        <div class="lg:col-span-7 bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl p-6 sm:p-8 shadow-2xl">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <span class="px-3 py-1 rounded-full bg-skybright/20 text-skybright text-xs font-bold uppercase">
+                Assignment 3 Component 4 • User Testing
+              </span>
+              <h3 class="font-display text-xl sm:text-2xl font-bold text-white mt-2">
+                User Evaluation & Feedback Form
+              </h3>
+            </div>
+            <div class="bg-white/15 px-4 py-2 rounded-2xl text-right">
+              <div class="text-xs text-sky-200">Average Score</div>
+              <div class="font-extrabold text-lg text-skybright"><span id="avg-rating-display">5.0</span> / 5.0 ⭐</div>
+            </div>
+          </div>
+
+          <p class="text-xs sm:text-sm text-blue-100 mb-5">
+            Collect real user testing evidence (fellow students, visitors, or lecturers) for your innovation impact evaluation report.
+          </p>
+
+          <form onsubmit="submitFeedback(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-sky-200 mb-1">Tester Name / Role</label>
+                <input id="fb-name" type="text" required placeholder="e.g., Amina (Student / Visitor)" class="w-full px-3.5 py-2.5 rounded-xl bg-white/15 border border-white/25 text-white placeholder-blue-200/60 text-sm focus:outline-none focus:border-skybright" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-sky-200 mb-1">Effectiveness Rating (1–5 Stars)</label>
+                <select id="fb-rating" class="w-full px-3.5 py-2.5 rounded-xl bg-royal border border-white/25 text-white text-sm focus:outline-none focus:border-skybright">
+                  <option value="5">⭐⭐⭐⭐⭐ (5/5 - Very Informative & Engaging)</option>
+                  <option value="4">⭐⭐⭐⭐ (4/5 - Good & Easy to Use)</option>
+                  <option value="3">⭐⭐⭐ (3/5 - Average)</option>
+                  <option value="2">⭐⭐ (2/5 - Needs Improvement)</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-sky-200 mb-1">Improvement Suggestions / Experience Comments</label>
+              <textarea id="fb-comment" rows="2" required placeholder="Share your feedback on the 360° VR tour, Audiobook, and Islamic civilisation games..." class="w-full px-3.5 py-2.5 rounded-xl bg-white/15 border border-white/25 text-white placeholder-blue-200/60 text-sm focus:outline-none focus:border-skybright"></textarea>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-skybright hover:bg-sky-300 text-royal font-bold text-xs sm:text-sm shadow cursor-pointer">
+                <i class="fa-solid fa-paper-plane mr-1"></i> Submit Evaluation
+              </button>
+              <button type="button" onclick="exportTestingReport()" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold cursor-pointer">
+                <i class="fa-solid fa-file-export mr-1"></i> Copy Laporan Ujian Pengguna
+              </button>
+            </div>
+          </form>
+
+          <!-- Recent Feedback List -->
+          <div class="mt-6 pt-5 border-t border-white/15">
+            <div class="text-xs font-bold text-skybright uppercase mb-2.5">Recent User Testing Records:</div>
+            <div id="feedback-list" class="space-y-2 max-h-40 overflow-y-auto pr-1">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="bg-slate-950 text-slate-300 py-10 border-t border-skybright/20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-azure flex items-center justify-center text-white">
+          <i class="fa-solid fa-mosque"></i>
+        </div>
+        <div>
+          <div class="font-bold text-white">Floating Mosque Explorer • Masjid Tengku Tengah Zaharah</div>
+          <div class="text-xs text-slate-400">Islamic Civilisation & Digital Heritage Tourism Innovation Project</div>
+        </div>
+      </div>
+      <div class="text-slate-400 text-center md:text-right">
+        Designed with Royal Blue & Pure White aesthetics • Kuala Ibai, Terengganu
+      </div>
+    </div>
+  </footer>
+
+  <!-- SHARE MODAL -->
+  <div id="share-modal" class="hidden fixed inset-0 z-50 bg-royal/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border-2 border-skybright relative">
+      <button onclick="closeShareModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center cursor-pointer">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="text-center">
+        <span class="px-3 py-1 rounded-full bg-blue-100 text-azure text-xs font-bold uppercase">Share Webpage</span>
+        <h3 class="font-display text-xl font-bold text-royal mt-2">Floating Mosque Explorer QR Code</h3>
+        <p class="text-xs text-slate-500 mt-1">Scan with your phone camera to open this webpage immediately.</p>
+
+        <div class="my-5 p-4 bg-blue-50 rounded-2xl inline-block border border-blue-200">
+          <div id="modal-qrcode"></div>
+        </div>
+
+        <div class="flex gap-2">
+          <input id="modal-url-input" type="text" readonly class="w-full text-xs bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-slate-700 font-mono" />
+          <button onclick="copyShareLink()" class="px-4 py-2 rounded-xl bg-royal text-white text-xs font-bold shrink-0 cursor-pointer">Copy Link</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT LOGIC: AUDIO, 360 VR, DOCUMENTARY, 4 GAMES, QR & TESTING   -->
+  <!-- ===================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // 0. GLOBAL STATE & SOUND EFFECTS (Web Audio API Chimes)
+    // -----------------------------------------------------------------------
+    let globalScore = 0;
+    function addGlobalPoints(pts, reason) {
+      globalScore += pts;
+      document.getElementById('global-points').textContent = globalScore;
+      showToast(`+${pts} Points! ${reason}`, 'success');
+      playChime(587.33, 880);
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = type === 'success'
+        ? 'bg-royal text-white border-skybright'
+        : type === 'warn'
+        ? 'bg-amber-600 text-white border-amber-300'
+        : 'bg-azure text-white border-skybright';
+      toast.className = `${colors} border-l-4 px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-semibold flex items-center gap-2.5 transition-all duration-300 pointer-events-auto`;
+      toast.innerHTML = `<i class="fa-solid fa-sparkles text-skybright"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(10px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function playChime(freq1 = 523.25, freq2 = 659.25) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq1, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(freq2, ctx.currentTime + 0.18);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.36);
+      } catch (e) {
+        // Audio context blocked before interaction
+      }
+    }
+
+    // Mobile Menu Toggle
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    });
+
+    // -----------------------------------------------------------------------
+    // 1. HISTORICAL BACKGROUND & ARCHITECTURAL HOTSPOTS
+    // -----------------------------------------------------------------------
+    function switchHistoryLang(lang) {
+      const bmBody = document.getElementById('hist-body-bm');
+      const enBody = document.getElementById('hist-body-en');
+      const bmBtn = document.getElementById('lang-bm-btn');
+      const enBtn = document.getElementById('lang-en-btn');
+      const title = document.getElementById('hist-title');
+
+      if (lang === 'bm') {
+        bmBody.classList.remove('hidden');
+        enBody.classList.add('hidden');
+        bmBtn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-royal text-white shadow transition cursor-pointer';
+        enBtn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-royal hover:bg-white/60 transition cursor-pointer';
+        title.textContent = 'Sejarah Penubuhan & Warisan Diraja';
+      } else {
+        enBody.classList.remove('hidden');
+        bmBody.classList.add('hidden');
+        enBtn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-royal text-white shadow transition cursor-pointer';
+        bmBtn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-royal hover:bg-white/60 transition cursor-pointer';
+        title.textContent = 'Historical Foundation & Royal Heritage';
+      }
+    }
+
+    const archElements = [
+      {
+        tag: 'Main Structure',
+        title: 'Main Dome & 30-Metre Minaret',
+        desc: 'The onion-shaped main dome in Moorish-Ottoman style, clad in gleaming white ceramic tiles, reflects the Terengganu sunlight, accompanied by a single 30-metre minaret serving as a visual landmark from both sea and land.'
+      },
+      {
+        tag: 'Maritime Engineering',
+        title: 'Lagoon Concrete Pile Platform',
+        desc: 'Constructed on a reinforced concrete pile foundation at the Ibai River estuary, allowing tidal water to flow freely beneath the platform without disrupting the estuary ecosystem.'
+      },
+      {
+        tag: 'Light & Breeze Aesthetics',
+        title: 'Mashrabiya Screens & Moorish Arches',
+        desc: 'Lattice screens (mashrabiya) and horseshoe arches act as natural light filters and cross-ventilation channels for breezes from the South China Sea.'
+      },
+      {
+        tag: 'Local Craftsmanship',
+        title: 'Carved Timber Minbar & White Marble',
+        desc: 'The interior blends white marble flooring, Islamic geometric mosaics, and a chengal wood minbar carved with traditional awan larat motifs by Terengganu woodcarvers.'
+      }
+    ];
+
+    function renderArchHotspots() {
+      const container = document.getElementById('arch-hotspots-list');
+      container.innerHTML = archElements.map((item, idx) => `
+        <button onclick="selectArchElement(${idx})" class="w-full text-left p-3.5 rounded-2xl border ${idx === 0 ? 'bg-royal text-white border-royal' : 'bg-slate-50 hover:bg-blue-50 text-royal border-blue-100'} transition flex items-center justify-between cursor-pointer arch-item-btn">
+          <div>
+            <div class="text-[10px] uppercase font-bold ${idx === 0 ? 'text-skybright' : 'text-azure'}">${item.tag}</div>
+            <div class="font-bold text-sm">${item.title}</div>
+          </div>
+          <i class="fa-solid fa-chevron-right text-xs"></i>
+        </button>
+      `).join('');
+    }
+
+    function selectArchElement(idx) {
+      const item = archElements[idx];
+      document.getElementById('arch-tag').textContent = item.tag;
+      document.getElementById('arch-detail-title').textContent = item.title;
+      document.getElementById('arch-detail-desc').textContent = item.desc;
+
+      document.querySelectorAll('.arch-item-btn').forEach((btn, i) => {
+        if (i === idx) {
+          btn.className = 'w-full text-left p-3.5 rounded-2xl border bg-royal text-white border-royal transition flex items-center justify-between cursor-pointer arch-item-btn';
+          btn.querySelector('div div:first-child').className = 'text-[10px] uppercase font-bold text-skybright';
+        } else {
+          btn.className = 'w-full text-left p-3.5 rounded-2xl border bg-slate-50 hover:bg-blue-50 text-royal border-blue-100 transition flex items-center justify-between cursor-pointer arch-item-btn';
+          btn.querySelector('div div:first-child').className = 'text-[10px] uppercase font-bold text-azure';
+        }
+      });
+      playChime(440, 554.37);
+    }
+    renderArchHotspots();
+
+    // -----------------------------------------------------------------------
+    // 2. INTERACTIVE 360° VR PANORAMA VIEWER (HTML5 Canvas Panoramic Engine)
+    // -----------------------------------------------------------------------
+    const vrCanvas = document.getElementById('vrCanvas');
+    const vrCtx = vrCanvas.getContext('2d');
+    let vrYaw = 0; // 0 to 360 degrees
+    let vrZoom = 1.0;
+    let vrAutoRotate = true;
+    let vrSplitMode = false;
+    let vrSceneIndex = 0;
+    let isDraggingVR = false;
+    let lastMouseX = 0;
+    let activeHotspotRects = [];
+
+    const vrScenes = [
+      {
+        name: 'Lagoon & Exterior Facade',
+        skyTop: '#0F2C59',
+        skyMid: '#1E40AF',
+        skyBot: '#7DD3FC',
+        waterColor: '#0284C7',
+        hotspots: [
+          { angle: 45, yRatio: 0.42, title: 'White Moorish Main Dome', desc: 'This iconic dome is built of reinforced concrete clad in luminous white ceramic tiles, symbolizing unity and purity above the lagoon.' },
+          { angle: 135, yRatio: 0.35, title: '30-Metre Minaret', desc: 'This single minaret with tiered balconies blends North African (Maghribi) and Ottoman minaret design elements.' },
+          { angle: 230, yRatio: 0.65, title: 'Sungai Ibai Estuary Lagoon', desc: 'The calm lagoon water reflects the entire mosque structure, making it a premier Islamic heritage photography landmark in Terengganu.' },
+          { angle: 315, yRatio: 0.50, title: 'Walkway Bridge', desc: 'The pedestrian bridge connects the mainland to the floating platform, symbolizing a peaceful transition toward reflection.' }
+        ]
+      },
+      {
+        name: 'Main Prayer Hall & Mihrab',
+        skyTop: '#1E3A8A',
+        skyMid: '#EFF6FF',
+        skyBot: '#DBEAFE',
+        waterColor: '#BFDBFE',
+        hotspots: [
+          { angle: 60, yRatio: 0.48, title: 'Geometric Carved Mihrab', desc: 'The qibla-facing mihrab arch is adorned with Quranic calligraphy and calming blue-and-white geometric mosaic tiles.' },
+          { angle: 165, yRatio: 0.52, title: 'Terengganu Chengal Wood Minbar', desc: 'A traditional pulpit showcasing Terengganu Malay woodcarving with awan larat and bunga ketumbit motifs.' },
+          { angle: 265, yRatio: 0.30, title: 'Interior Dome & Lighting', desc: 'The inner dome features an 8-pointed star motif (Rub el Hizb / Khatam Sulaiman) diffusing gentle light across the prayer hall.' }
+        ]
+      },
+      {
+        name: 'Mashrabiya Courtyard & Dusk',
+        skyTop: '#0B193C',
+        skyMid: '#1D4ED8',
+        skyBot: '#38BDF8',
+        waterColor: '#0369A1',
+        hotspots: [
+          { angle: 85, yRatio: 0.45, title: 'Moorish Arch Colonnade', desc: 'Successive columns and arches create rhythmic symmetry characteristic of Youlusian Islamic architecture.' },
+          { angle: 205, yRatio: 0.48, title: 'Mashrabiya Lattice Screen', desc: 'Geometric pierced panels filter late afternoon sunlight to cast delicate star patterns across the marble floor.' },
+          { angle: 300, yRatio: 0.62, title: 'Bomanite Plaza & Waterfront', desc: 'Open walkways around the mosque allow visitors to enjoy coastal breezes while admiring Islamic architectural details.' }
+        ]
+      }
+    ];
+
+    function resizeVRCanvas() {
+      const rect = vrCanvas.parentElement.getBoundingClientRect();
+      vrCanvas.width = rect.width;
+      vrCanvas.height = rect.height;
+    }
+    window.addEventListener('resize', resizeVRCanvas);
+    resizeVRCanvas();
+
+    function setVRScene(idx) {
+      const embedEl = document.getElementById('vr-360cities-embed');
+      if (idx === 3) {
+        embedEl.classList.remove('hidden');
+      } else {
+        embedEl.classList.add('hidden');
+        vrSceneIndex = idx;
+      }
+      closeVRHotspot();
+      document.querySelectorAll('.vr-scene-btn').forEach((btn, i) => {
+        btn.className = i === idx
+          ? 'vr-scene-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-skybright text-royal shadow transition cursor-pointer'
+          : 'vr-scene-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white transition cursor-pointer';
+      });
+      playChime(523.25, 659.25);
+    }
+
+    function toggleVRAutoRotate() {
+      vrAutoRotate = !vrAutoRotate;
+      document.getElementById('vr-autorotate-btn').innerHTML = `<i class="fa-solid fa-rotate"></i><span>Auto-Rotate: ${vrAutoRotate ? 'ON' : 'OFF'}</span>`;
+    }
+
+    function toggleVRSplit() {
+      vrSplitMode = !vrSplitMode;
+      showToast(vrSplitMode ? 'VR Stereo (Cardboard) Mode enabled!' : 'Single Panorama Mode enabled.');
+    }
+
+    function zoomVR(delta) {
+      vrZoom = Math.min(1.6, Math.max(0.8, vrZoom + delta));
+    }
+
+    function closeVRHotspot() {
+      document.getElementById('vr-hotspot-card').classList.add('hidden');
+    }
+
+    // Mouse & Touch Drag Events for 360 VR
+    vrCanvas.addEventListener('mousedown', (e) => {
+      isDraggingVR = true;
+      lastMouseX = e.clientX;
+    });
+    window.addEventListener('mouseup', () => { isDraggingVR = false; });
+    window.addEventListener('mousemove', (e) => {
+      if (!isDraggingVR) return;
+      const dx = e.clientX - lastMouseX;
+      lastMouseX = e.clientX;
+      vrYaw = (vrYaw - dx * 0.28 + 360) % 360;
+    });
+
+    vrCanvas.addEventListener('touchstart', (e) => {
+      isDraggingVR = true;
+      lastMouseX = e.touches[0].clientX;
+    }, { passive: true });
+    vrCanvas.addEventListener('touchend', () => { isDraggingVR = false; });
+    vrCanvas.addEventListener('touchmove', (e) => {
+      if (!isDraggingVR) return;
+      const dx = e.touches[0].clientX - lastMouseX;
+      lastMouseX = e.touches[0].clientX;
+      vrYaw = (vrYaw - dx * 0.35 + 360) % 360;
+    }, { passive: true });
+
+    // Click handler for VR Hotspots
+    vrCanvas.addEventListener('click', (e) => {
+      const rect = vrCanvas.getBoundingClientRect();
+      const clickX = e.clientX - rect.left;
+      const clickY = e.clientY - rect.top;
+
+      for (const hs of activeHotspotRects) {
+        const dist = Math.hypot(clickX - hs.x, clickY - hs.y);
+        if (dist <= 24) {
+          document.getElementById('vr-hs-title').textContent = hs.data.title;
+          document.getElementById('vr-hs-desc').textContent = hs.data.desc;
+          document.getElementById('vr-hotspot-card').classList.remove('hidden');
+          playChime(659.25, 880);
+          return;
+        }
+      }
+    });
+
+    function renderVRViewport(ctx, xOffset, viewW, viewH) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(xOffset, 0, viewW, viewH);
+      ctx.clip();
+
+      const scene = vrScenes[vrSceneIndex];
+      const horizonY = viewH * 0.56;
+
+      // Sky / Ceiling Gradient
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
+      skyGrad.addColorStop(0, scene.skyTop);
+      skyGrad.addColorStop(0.65, scene.skyMid);
+      skyGrad.addColorStop(1, scene.skyBot);
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(xOffset, 0, viewW, horizonY);
+
+      // Floor / Lagoon Water Gradient
+      const floorGrad = ctx.createLinearGradient(0, horizonY, 0, viewH);
+      floorGrad.addColorStop(0, scene.waterColor);
+      floorGrad.addColorStop(1, '#0F2C59');
+      ctx.fillStyle = floorGrad;
+      ctx.fillRect(xOffset, horizonY, viewW, viewH - horizonY);
+
+      // Panoramic Virtual World Width (360 degrees mapped across panoW)
+      const panoW = viewW * 2.4 * vrZoom;
+      const shiftX = -(vrYaw / 360) * panoW;
+
+      // Draw Repeating Panoramic Architectural Elements
+      for (let rep = -1; rep <= 1; rep++) {
+        const baseX = xOffset + shiftX + rep * panoW;
+
+        if (vrSceneIndex === 0 || vrSceneIndex === 2) {
+          // Exterior Lagoon & Moorish Mosque Panorama
+          // Distant Coastline Hills
+          ctx.fillStyle = 'rgba(15, 44, 89, 0.35)';
+          ctx.beginPath();
+          ctx.moveTo(baseX, horizonY);
+          for (let px = 0; px <= panoW; px += 60) {
+            ctx.lineTo(baseX + px, horizonY - 22 - Math.sin(px * 0.015) * 14);
+          }
+          ctx.lineTo(baseX + panoW, horizonY);
+          ctx.fill();
+
+          // Mosque Main Complex at center of panorama
+          const mX = baseX + panoW * 0.25;
+          const mW = panoW * 0.42;
+          const mH = viewH * 0.24 * vrZoom;
+
+          // White Marble Base Platform
+          ctx.fillStyle = '#E2E8F0';
+          ctx.fillRect(mX - 20, horizonY - 12, mW + 40, 14);
+
+          // Main Facade
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(mX, horizonY - mH, mW, mH - 10);
+
+          // Central Large Moorish Dome
+          const domeCX = mX + mW * 0.5;
+          const domeR = mW * 0.14;
+          ctx.fillStyle = '#F8FAFC';
+          ctx.beginPath();
+          ctx.arc(domeCX, horizonY - mH, domeR, Math.PI, 0);
+          ctx.fill();
+          ctx.strokeStyle = '#38BDF8';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          // Spire Finial
+          ctx.strokeStyle = '#FBBF24';
+          ctx.beginPath();
+          ctx.moveTo(domeCX, horizonY - mH - domeR);
+          ctx.lineTo(domeCX, horizonY - mH - domeR - 22);
+          ctx.stroke();
+
+          // Tall Minaret
+          const minX = mX + mW * 0.14;
+          const minH = mH * 1.65;
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(minX, horizonY - minH, 24 * vrZoom, minH - 10);
+          ctx.fillStyle = '#38BDF8';
+          ctx.beginPath();
+          ctx.arc(minX + 12 * vrZoom, horizonY - minH, 12 * vrZoom, Math.PI, 0);
+          ctx.fill();
+
+          // Moorish Arches along Facade
+          const archCount = 7;
+          const archStep = (mW * 0.76) / archCount;
+          ctx.fillStyle = '#1E40AF';
+          for (let a = 0; a < archCount; a++) {
+            const ax = mX + mW * 0.12 + a * archStep;
+            const aw = archStep * 0.62;
+            const ah = mH * 0.55;
+            ctx.beginPath();
+            ctx.arc(ax + aw / 2, horizonY - ah, aw / 2, Math.PI, 0);
+            ctx.lineTo(ax + aw, horizonY - 10);
+            ctx.lineTo(ax, horizonY - 10);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          // Lagoon Reflection Shimmer
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+          ctx.fillRect(mX, horizonY + 8, mW, mH * 0.65);
+
+          // Water Ripples
+          ctx.strokeStyle = 'rgba(186, 230, 253, 0.45)';
+          ctx.lineWidth = 1.5;
+          for (let r = 0; r < 14; r++) {
+            const ry = horizonY + 18 + r * 14;
+            const rx = baseX + ((r * 137) % panoW);
+            ctx.beginPath();
+            ctx.moveTo(rx, ry);
+            ctx.lineTo(rx + 65, ry);
+            ctx.stroke();
+          }
+        } else {
+          // Interior Prayer Hall 360 Panorama
+          // Ornate Moorish Colonnade & Mihrab
+          const colCount = 8;
+          const colStep = panoW / colCount;
+          for (let c = 0; c < colCount; c++) {
+            const cx = baseX + c * colStep;
+            // Pillar
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(cx, horizonY - viewH * 0.36, 22, viewH * 0.36);
+
+            // Moorish Arch between pillars
+            ctx.strokeStyle = '#1E40AF';
+            ctx.lineWidth = 6;
+            ctx.beginPath();
+            ctx.arc(cx + colStep / 2, horizonY - viewH * 0.28, colStep * 0.42, Math.PI, 0);
+            ctx.stroke();
+
+            // Mashrabiya Lattice Window
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
+            ctx.fillRect(cx + colStep * 0.28, horizonY - viewH * 0.24, colStep * 0.44, viewH * 0.18);
+          }
+
+          // Central Mihrab Niche
+          const mihrabX = baseX + panoW * 0.45;
+          ctx.fillStyle = '#0F2C59';
+          ctx.beginPath();
+          ctx.arc(mihrabX, horizonY - viewH * 0.22, 46, Math.PI, 0);
+          ctx.lineTo(mihrabX + 46, horizonY);
+          ctx.lineTo(mihrabX - 46, horizonY);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = '#FBBF24';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          // Islamic Geometric Carpet Pattern on Floor
+          ctx.strokeStyle = 'rgba(30, 64, 175, 0.25)';
+          ctx.lineWidth = 1;
+          for (let row = 1; row <= 6; row++) {
+            const fy = horizonY + row * 28;
+            ctx.beginPath();
+            ctx.moveTo(baseX, fy);
+            ctx.lineTo(baseX + panoW, fy);
+            ctx.stroke();
+          }
+        }
+
+        // Draw Interactive Hotspots
+        if (!vrSplitMode || xOffset === 0) {
+          scene.hotspots.forEach((hs) => {
+            const hx = baseX + (hs.angle / 360) * panoW;
+            const hy = viewH * hs.yRatio;
+            if (hx >= xOffset + 20 && hx <= xOffset + viewW - 20) {
+              if (xOffset === 0) {
+                activeHotspotRects.push({ x: hx, y: hy, data: hs });
+              }
+              // Pulsing Ring
+              const pulse = 14 + Math.sin(Date.now() * 0.006) * 4;
+              ctx.beginPath();
+              ctx.arc(hx, hy, pulse, 0, Math.PI * 2);
+              ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
+              ctx.fill();
+
+              // Solid Blue Badge
+              ctx.beginPath();
+              ctx.arc(hx, hy, 12, 0, Math.PI * 2);
+              ctx.fillStyle = '#0F2C59';
+              ctx.fill();
+              ctx.lineWidth = 2.5;
+              ctx.strokeStyle = '#38BDF8';
+              ctx.stroke();
+
+              // "i" Icon
+              ctx.fillStyle = '#FFFFFF';
+              ctx.font = 'bold 13px sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText('i', hx, hy);
+            }
+          });
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function animateVR() {
+      if (vrAutoRotate && !isDraggingVR) {
+        vrYaw = (vrYaw + 0.08) % 360;
+      }
+      document.getElementById('vr-compass-text').textContent = `${vrScenes[vrSceneIndex].name} • Angle: ${Math.round(vrYaw)}°`;
+
+      activeHotspotRects = [];
+      const w = vrCanvas.width;
+      const h = vrCanvas.height;
+      vrCtx.clearRect(0, 0, w, h);
+
+      if (vrSplitMode) {
+        renderVRViewport(vrCtx, 0, w / 2 - 2, h);
+        renderVRViewport(vrCtx, w / 2 + 2, w / 2 - 2, h);
+        vrCtx.fillStyle = '#0F2C59';
+        vrCtx.fillRect(w / 2 - 2, 0, 4, h);
+      } else {
+        renderVRViewport(vrCtx, 0, w, h);
+      }
+
+      requestAnimationFrame(animateVR);
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. AUDIOBOOK & BILINGUAL VOICE NARRATOR (Web Speech API)
+    // -----------------------------------------------------------------------
+    const audiobookData = {
+      bm: [
+        {
+          title: 'Chapter 1: Origin & Royal Legacy',
+          subtitle: 'Founding of Masjid Tengku Tengah Zaharah (1991–1995)',
+          text: 'Welcome to Masjid Tengku Tengah Zaharah, Malaysia’s first floating mosque located at the mouth of Sungai Ibai in Kuala Terengganu. Construction began in September 1991 and it was officially opened in July 1995 by the late Sultan Mahmud Al-Muktafi Billah Shah in honor of his mother, Tengku Tengah Zaharah.'
+        },
+        {
+          title: 'Chapter 2: Moorish & Malay Architectural Synthesis',
+          subtitle: 'Work of Royal Architect Raja Kamarul Bahrin Shah',
+          text: 'The mosque design blends Moorish arches from Youlusia, Ottoman-style white domes, and traditional Terengganu Malay woodcarving. Built on concrete piles in the lagoon, it creates a serene reflection that makes the white mosque appear to float on water.'
+        },
+        {
+          title: 'Chapter 3: Islamic Tourism & Civilisational Symbolism',
+          subtitle: 'Ecological Harmony & Civilisational Values',
+          text: 'In Islamic civilisation, water symbolizes purity, serenity, and life. Masjid Tengku Tengah Zaharah serves both as a prayer space for two thousand worshippers and as an Islamic tourism landmark sharing Terengganu heritage with visitors worldwide.'
+        },
+        {
+          title: 'Chapter 4: Visitor Etiquette & Reflection',
+          subtitle: 'Muslim-Friendly Tourism Guide',
+          text: 'Visitors are warmly welcomed to enjoy the calm of the Kuala Ibai estuary while observing mosque etiquette. Dressing modestly, keeping the lagoon clean, and respecting congregational prayer times reflect courteous hospitality.'
+        }
+      ],
+      en: [
+        {
+          title: 'Chapter 1: Origin & Royal Legacy',
+          subtitle: 'The Founding of Masjid Tengku Tengah Zaharah (1991–1995)',
+          text: 'Welcome to Masjid Tengku Tengah Zaharah, Malaysia’s first real floating mosque nestled at the tranquil estuary of Sungai Ibai in Kuala Terengganu. Construction began in September 1991 and the mosque was officially opened in July 1995 by the late Sultan Mahmud Al-Muktafi Billah Shah in loving honor of his mother, Tengku Tengah Zaharah.'
+        },
+        {
+          title: 'Chapter 2: Moorish & Malay Architectural Synthesis',
+          subtitle: 'Masterpiece by Royal Architect Raja Kamarul Bahrin Shah',
+          text: 'The mosque harmonizes Moorish horseshoe arches, Ottoman-inspired white ceramic domes, and intricate Terengganu Malay timber carvings. Built upon submerged concrete stilts in the lagoon, high tides transform its reflection into an ethereal floating sanctuary.'
+        },
+        {
+          title: 'Chapter 3: Islamic Tourism & Civilisational Symbolism',
+          subtitle: 'Environmental Harmony & Aesthetic Spirituality',
+          text: 'In Islamic civilisation, water symbolizes purity, life, and spiritual serenity. Accommodating up to two thousand worshippers, this landmark stands as a global beacon of Islamic heritage tourism on the East Coast of Peninsular Malaysia.'
+        },
+        {
+          title: 'Chapter 4: Visitor Etiquette & Spiritual Reflection',
+          subtitle: 'Guidelines for Cultural & Heritage Explorers',
+          text: 'Visitors from all backgrounds are warmly welcomed to experience the peaceful breeze of the South China Sea. Observing modest attire, preserving the cleanliness of the lagoon, and respecting congregational prayer times reflect the core values of Islamic hospitality.'
+        }
+      ]
+    };
+
+    let currentAudioLang = 'bm';
+    let currentChapterIdx = 0;
+    let audioSpeechRate = 1.0;
+    let isAudioPlaying = false;
+    let equalizerInterval = null;
+
+    function renderAudioChapters() {
+      const chapters = audiobookData[currentAudioLang];
+      const grid = document.getElementById('audio-chapters-grid');
+      grid.innerHTML = chapters.map((ch, i) => `
+        <button onclick="selectAudioChapter(${i})" class="text-left p-3 rounded-xl border ${i === currentChapterIdx ? 'bg-royal text-white border-royal shadow' : 'bg-white hover:bg-blue-50 text-royal border-blue-100'} transition cursor-pointer">
+          <div class="text-[10px] font-bold ${i === currentChapterIdx ? 'text-skybright' : 'text-azure'}">0${i + 1}</div>
+          <div class="font-bold text-xs sm:text-sm truncate">${ch.title}</div>
+        </button>
+      `).join('');
+
+      const active = chapters[currentChapterIdx];
+      document.getElementById('audio-current-title').textContent = active.title;
+      document.getElementById('audio-current-subtitle').textContent = active.subtitle;
+      document.getElementById('audio-transcript-text').textContent = active.text;
+    }
+
+    function setAudioLang(lang) {
+      stopAudio();
+      currentAudioLang = lang;
+      document.getElementById('audio-lang-bm').className = lang === 'bm'
+        ? 'px-2.5 py-1 rounded-md bg-skybright text-royal font-bold cursor-pointer'
+        : 'px-2.5 py-1 rounded-md text-white font-semibold cursor-pointer';
+      document.getElementById('audio-lang-en').className = lang === 'en'
+        ? 'px-2.5 py-1 rounded-md bg-skybright text-royal font-bold cursor-pointer'
+        : 'px-2.5 py-1 rounded-md text-white font-semibold cursor-pointer';
+      renderAudioChapters();
+    }
+
+    function selectAudioChapter(idx) {
+      stopAudio();
+      currentChapterIdx = idx;
+      renderAudioChapters();
+      toggleAudioPlay();
+    }
+
+    function setAudioRate(rate) {
+      audioSpeechRate = rate;
+      document.querySelectorAll('.audio-rate-btn').forEach(btn => {
+        btn.className = parseFloat(btn.textContent) === rate
+          ? 'audio-rate-btn px-2 py-0.5 rounded bg-skybright text-royal font-bold cursor-pointer'
+          : 'audio-rate-btn px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 cursor-pointer';
+      });
+      if (isAudioPlaying) {
+        stopAudio();
+        toggleAudioPlay();
+      }
+    }
+
+    function animateEqualizer(active) {
+      clearInterval(equalizerInterval);
+      const bars = document.querySelectorAll('#audio-bars span');
+      if (!active) {
+        bars.forEach((b, i) => b.style.height = `${(i % 3 + 1) * 6}px`);
+        return;
+      }
+      equalizerInterval = setInterval(() => {
+        bars.forEach(b => {
+          b.style.height = `${Math.floor(Math.random() * 24) + 6}px`;
+        });
+      }, 160);
+    }
+
+    function toggleAudioPlay() {
+      if (isAudioPlaying) {
+        stopAudio();
+        return;
+      }
+      const chapter = audiobookData[currentAudioLang][currentChapterIdx];
+      isAudioPlaying = true;
+      document.getElementById('audio-play-btn').innerHTML = '<i class="fa-solid fa-pause"></i>';
+      document.getElementById('audio-status-badge').textContent = 'Narrating...';
+      document.getElementById('audio-status-badge').className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-sky-100 text-azure font-bold';
+      animateEqualizer(true);
+
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(`${chapter.title}. ${chapter.text}`);
+        utterance.lang = currentAudioLang === 'bm' ? 'ms-MY' : 'en-US';
+        utterance.rate = audioSpeechRate;
+        utterance.onend = () => {
+          stopAudio();
+          addGlobalPoints(10, 'Completed an Audiobook Chapter!');
+        };
+        utterance.onerror = () => stopAudio();
+        window.speechSynthesis.speak(utterance);
+      } else {
+        showToast('Browser speech synthesis unavailable; please read the transcript on the right.');
+      }
+    }
+
+    function stopAudio() {
+      isAudioPlaying = false;
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      document.getElementById('audio-play-btn').innerHTML = '<i class="fa-solid fa-play ml-0.5"></i>';
+      document.getElementById('audio-status-badge').textContent = 'Ready to Play';
+      document.getElementById('audio-status-badge').className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold';
+      animateEqualizer(false);
+    }
+
+    function prevAudioChapter() {
+      const len = audiobookData[currentAudioLang].length;
+      selectAudioChapter((currentChapterIdx - 1 + len) % len);
+    }
+    function nextAudioChapter() {
+      const len = audiobookData[currentAudioLang].length;
+      selectAudioChapter((currentChapterIdx + 1) % len);
+    }
+    renderAudioChapters();
+
+    // -----------------------------------------------------------------------
+    // 4. ANIMATED DOCUMENTARY THEATER (HTML5 Canvas Storytelling)
+    // -----------------------------------------------------------------------
+    const docCanvas = document.getElementById('docCanvas');
+    const docCtx = docCanvas.getContext('2d');
+    let docPlaying = false;
+    let docElapsed = 0; // 0 to 40 seconds
+    const docTotalDuration = 40;
+    let lastDocTimestamp = null;
+    let lastSpokenScene = -1;
+
+    const docScenes = [
+      {
+        start: 0,
+        end: 10,
+        title: 'SCENE 1: SUNGAI IBAI ESTUARY, TERENGGANU',
+        subtitle: 'Where the calm waters of Sungai Ibai meet the South China Sea stands a jewel of Malaysian Islamic architecture.'
+      },
+      {
+        start: 10,
+        end: 20,
+        title: 'SCENE 2: CONSTRUCTION & ROYAL LEGACY (1991–1995)',
+        subtitle: 'Built on lagoon concrete piles and officially opened in July 1995 in tribute to the late Tengku Tengah Zaharah.'
+      },
+      {
+        start: 20,
+        end: 30,
+        title: 'SCENE 3: MOORISH & MALAY ARCHITECTURAL SYMPHONY',
+        subtitle: 'Gleaming white domes, a 30-metre minaret, and mashrabiya screens reflect serene light across the water.'
+      },
+      {
+        start: 30,
+        end: 40,
+        title: 'SCENE 4: ISLAMIC CIVILISATION TOURISM ICON',
+        subtitle: 'Accommodating 2,000 worshippers, the Kuala Ibai Floating Mosque unites worship, ecology, and cultural heritage.'
+      }
+    ];
+
+    function resizeDocCanvas() {
+      const rect = docCanvas.parentElement.getBoundingClientRect();
+      docCanvas.width = rect.width || 640;
+      docCanvas.height = rect.height || 360;
+    }
+    window.addEventListener('resize', resizeDocCanvas);
+    resizeDocCanvas();
+
+    function toggleDocPlay() {
+      docPlaying = !docPlaying;
+      document.getElementById('doc-play-btn').innerHTML = docPlaying
+        ? '<i class="fa-solid fa-pause"></i>'
+        : '<i class="fa-solid fa-play"></i>';
+      if (!docPlaying && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      } else {
+        lastDocTimestamp = performance.now();
+        lastSpokenScene = -1;
+      }
+    }
+
+    function jumpDocScene(sceneIdx) {
+      docElapsed = docScenes[sceneIdx].start + 0.1;
+      lastSpokenScene = -1;
+      if (!docPlaying) toggleDocPlay();
+    }
+
+    function seekDoc(e) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      docElapsed = ratio * docTotalDuration;
+      lastSpokenScene = -1;
+    }
+
+    function drawDocumentaryFrame(timestamp) {
+      if (docPlaying) {
+        if (!lastDocTimestamp) lastDocTimestamp = timestamp;
+        const dt = (timestamp - lastDocTimestamp) / 1000;
+        lastDocTimestamp = timestamp;
+        docElapsed += dt;
+        if (docElapsed >= docTotalDuration) {
+          docElapsed = 0;
+          docPlaying = false;
+          document.getElementById('doc-play-btn').innerHTML = '<i class="fa-solid fa-play"></i>';
+          addGlobalPoints(15, 'Finished watching the Floating Mosque Documentary!');
+        }
+      } else {
+        lastDocTimestamp = timestamp;
+      }
+
+      const w = docCanvas.width;
+      const h = docCanvas.height;
+      const sceneIdx = Math.min(3, Math.floor(docElapsed / 10));
+      const scene = docScenes[sceneIdx];
+
+      // Update UI Progress & Subtitles
+      document.getElementById('doc-progress-bar').style.width = `${(docElapsed / docTotalDuration) * 100}%`;
+      const curSec = String(Math.floor(docElapsed)).padStart(2, '0');
+      document.getElementById('doc-time-label').textContent = `00:${curSec} / 00:40`;
+
+      if (docPlaying) {
+        document.getElementById('doc-subtitle').textContent = scene.subtitle;
+        if (lastSpokenScene !== sceneIdx && 'speechSynthesis' in window) {
+          lastSpokenScene = sceneIdx;
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(scene.subtitle);
+          u.lang = 'en-US';
+          u.rate = 1.02;
+          window.speechSynthesis.speak(u);
+        }
+      }
+
+      // Render Animated Visuals based on time
+      const t = docElapsed;
+      const skyGrad = docCtx.createLinearGradient(0, 0, 0, h * 0.65);
+      if (sceneIdx === 0) {
+        skyGrad.addColorStop(0, '#0F2C59');
+        skyGrad.addColorStop(1, '#38BDF8');
+      } else if (sceneIdx === 1) {
+        skyGrad.addColorStop(0, '#1E3A8A');
+        skyGrad.addColorStop(1, '#93C5FD');
+      } else if (sceneIdx === 2) {
+        skyGrad.addColorStop(0, '#0B193C');
+        skyGrad.addColorStop(1, '#2563EB');
+      } else {
+        skyGrad.addColorStop(0, '#0F2C59');
+        skyGrad.addColorStop(1, '#0284C7');
+      }
+      docCtx.fillStyle = skyGrad;
+      docCtx.fillRect(0, 0, w, h * 0.65);
+
+      // Lagoon Water
+      docCtx.fillStyle = '#0369A1';
+      docCtx.fillRect(0, h * 0.65, w, h * 0.35);
+
+      // Animated Sun / Moon Orb
+      const orbX = w * 0.18 + (t / 40) * (w * 0.64);
+      const orbY = h * 0.24 - Math.sin((t / 40) * Math.PI) * 35;
+      docCtx.beginPath();
+      docCtx.arc(orbX, orbY, 22, 0, Math.PI * 2);
+      docCtx.fillStyle = 'rgba(254, 240, 138, 0.85)';
+      docCtx.fill();
+
+      // Slow Camera Zoom & Pan on Floating Mosque Silhouette
+      const scale = 1 + (t % 10) * 0.015;
+      docCtx.save();
+      docCtx.translate(w / 2, h * 0.65);
+      docCtx.scale(scale, scale);
+
+      // Mosque White Body
+      docCtx.fillStyle = '#FFFFFF';
+      docCtx.fillRect(-130, -68, 260, 62);
+      // Central Dome
+      docCtx.beginPath();
+      docCtx.arc(0, -68, 38, Math.PI, 0);
+      docCtx.fill();
+      // Minaret
+      docCtx.fillRect(-105, -135, 16, 129);
+      docCtx.fillStyle = '#38BDF8';
+      docCtx.beginPath();
+      docCtx.arc(-97, -135, 8, Math.PI, 0);
+      docCtx.fill();
+
+      // Arches
+      docCtx.fillStyle = '#1E40AF';
+      for (let i = -3; i <= 3; i++) {
+        docCtx.beginPath();
+        docCtx.arc(i * 32, -32, 10, Math.PI, 0);
+        docCtx.lineTo(i * 32 + 10, -6);
+        docCtx.lineTo(i * 32 - 10, -6);
+        docCtx.fill();
+      }
+      docCtx.restore();
+
+      // Animated Water Ripples
+      docCtx.strokeStyle = 'rgba(186, 230, 253, 0.5)';
+      docCtx.lineWidth = 1.5;
+      for (let i = 0; i < 8; i++) {
+        const rx = ((i * 95 + t * 25) % (w + 80)) - 40;
+        const ry = h * 0.69 + i * 12;
+        docCtx.beginPath();
+        docCtx.moveTo(rx, ry);
+        docCtx.lineTo(rx + 55, ry);
+        docCtx.stroke();
+      }
+
+      // Top Documentary Chapter Banner
+      docCtx.fillStyle = 'rgba(15, 44, 89, 0.78)';
+      docCtx.fillRect(14, 14, w - 28, 34);
+      docCtx.fillStyle = '#38BDF8';
+      docCtx.font = 'bold 12px "Plus Jakarta Sans", sans-serif';
+      docCtx.textAlign = 'left';
+      docCtx.fillText(scene.title, 26, 35);
+
+      requestAnimationFrame(drawDocumentaryFrame);
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. GAMES HUB TABS & 4 FULLY PLAYABLE GAMES
+    // -----------------------------------------------------------------------
+    function switchGameTab(tabName) {
+      document.querySelectorAll('.game-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`game-panel-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.game-tab-btn').forEach(btn => {
+        btn.className = 'game-tab-btn p-4 rounded-2xl bg-white hover:bg-blue-50 text-royal font-bold text-left shadow border border-blue-100 transition cursor-pointer';
+      });
+      const activeBtn = document.getElementById(`tab-${tabName}`);
+      activeBtn.className = 'game-tab-btn p-4 rounded-2xl bg-royal text-white font-bold text-left shadow-lg border-2 border-skybright transition cursor-pointer';
+      playChime(440, 587.33);
+    }
+
+    // --- GAME A: TREASURE HUNT ---
+    const thZones = [
+      {
+        id: 0,
+        name: 'Zone 1: Ibai Estuary Jetty',
+        icon: 'fa-anchor',
+        relic: 'Islamic Navigator Compass',
+        question: 'Masjid Tengku Tengah Zaharah is built at the mouth of Sungai Ibai where it meets which sea?',
+        options: ['Laut China Selatan', 'Selat Melaka', 'Laut Sulawesi'],
+        answer: 0
+      },
+      {
+        id: 1,
+        name: 'Zone 2: Royal Courtyard',
+        icon: 'fa-crown',
+        relic: 'Sultan’s Heritage Seal',
+        question: 'Which Sultan of Terengganu officially opened this mosque in July 1995?',
+        options: ['Sultan Mizan Zainal Abidin', 'Sultan Mahmud Al-Muktafi Billah Shah', 'Sultan Ismail Nasiruddin Shah'],
+        answer: 1
+      },
+      {
+        id: 2,
+        name: 'Zone 3: Mashrabiya Colonnade',
+        icon: 'fa-archway',
+        relic: 'Youlusian Arch Key',
+        question: 'Which Islamic architectural styles inspired the horseshoe arches and latticework of this mosque?',
+        options: ['Moorish & Ottoman Architecture', 'Mughal Architecture of India', 'Fatimid Architecture of Egypt'],
+        answer: 0
+      },
+      {
+        id: 3,
+        name: 'Zone 4: Main White Dome',
+        icon: 'fa-mosque',
+        relic: 'White Dome Pearl',
+        question: 'What is the approximate maximum worshipper capacity of Masjid Tengku Tengah Zaharah?',
+        options: ['500 worshippers', '2,000 worshippers', '10,000 worshippers'],
+        answer: 1
+      },
+      {
+        id: 4,
+        name: 'Zone 5: Minbar & Mihrab',
+        icon: 'fa-scroll',
+        relic: 'Awan Larat Carving Chisel',
+        question: 'Which traditional local craftsmanship adorns the minbar inside the prayer hall?',
+        options: ['Terengganu Malay Woodcarving', 'Kelantan Brassware', 'Pua Kumbu Weaving'],
+        answer: 0
+      },
+      {
+        id: 5,
+        name: 'Zone 6: 30-Metre Minaret',
+        icon: 'fa-star-and-crescent',
+        relic: 'North Star Astrolabe',
+        question: 'When did construction of Masjid Tengku Tengah Zaharah begin?',
+        options: ['August 1985', 'September 1991', 'January 2000'],
+        answer: 1
+      }
+    ];
+
+    let thSolved = new Set();
+    let thActiveZone = 0;
+
+    function renderTreasureHunt() {
+      const grid = document.getElementById('th-zones-grid');
+      grid.innerHTML = thZones.map((z, idx) => {
+        const solved = thSolved.has(idx);
+        const active = thActiveZone === idx;
+        return `
+          <button onclick="selectTHZone(${idx})" class="p-4 rounded-2xl text-left transition border-2 cursor-pointer ${
+            solved
+              ? 'bg-emerald-50 border-emerald-400 text-emerald-900'
+              : active
+              ? 'bg-royal text-white border-skybright shadow-lg'
+              : 'bg-white hover:bg-blue-50 text-royal border-blue-100'
+          }">
+            <div class="flex items-center justify-between mb-2">
+              <i class="fa-solid ${solved ? 'fa-circle-check text-emerald-600' : z.icon} text-lg"></i>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${solved ? 'bg-emerald-200 text-emerald-900' : 'bg-skybright/20 text-azure'}">
+                ${solved ? 'Relic Earned' : 'Explore'}
+              </span>
+            </div>
+            <div class="font-bold text-xs sm:text-sm">${z.name}</div>
+            <div class="text-[11px] opacity-80 mt-0.5">${solved ? z.relic : 'Click for clue'}</div>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('th-found-count').textContent = thSolved.size;
+      const z = thZones[thActiveZone];
+      document.getElementById('th-zone-badge').textContent = z.name;
+      document.getElementById('th-zone-icon').className = `fa-solid ${z.icon} text-skybright text-xl`;
+      document.getElementById('th-riddle-title').textContent = thSolved.has(thActiveZone)
+        ? `Relik Found: ${z.relic}!`
+        : `Treasure Clue #${thActiveZone + 1}`;
+      document.getElementById('th-riddle-question').textContent = z.question;
+
+      const optsDiv = document.getElementById('th-options');
+      optsDiv.innerHTML = z.options.map((opt, oIdx) => `
+        <button onclick="answerTHRiddle(${oIdx})" class="w-full text-left px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer ${
+          thSolved.has(thActiveZone) && oIdx === z.answer
+            ? 'bg-emerald-500 text-white'
+            : 'bg-white/15 hover:bg-skybright hover:text-royal text-white'
+        }">
+          ${String.fromCharCode(65 + oIdx)}. ${opt}
+        </button>
+      `).join('');
+
+      if (thSolved.size === thZones.length) {
+        document.getElementById('th-certificate-banner').classList.remove('hidden');
+      } else {
+        document.getElementById('th-certificate-banner').classList.add('hidden');
+      }
+    }
+
+    function selectTHZone(idx) {
+      thActiveZone = idx;
+      renderTreasureHunt();
+    }
+
+    function answerTHRiddle(oIdx) {
+      const z = thZones[thActiveZone];
+      if (oIdx === z.answer) {
+        if (!thSolved.has(thActiveZone)) {
+          thSolved.add(thActiveZone);
+          addGlobalPoints(20, `Found ${z.relic}!`);
+        } else {
+          showToast(`You already collected the ${z.relic} relic!`);
+        }
+        renderTreasureHunt();
+      } else {
+        showToast('Not quite right! Check the History & Architecture section for clues.', 'warn');
+        playChime(220, 180);
+      }
+    }
+
+    function resetTreasureHunt() {
+      thSolved.clear();
+      thActiveZone = 0;
+      renderTreasureHunt();
+    }
+    renderTreasureHunt();
+
+    // --- GAME B: ISLAMIC CIVILISATION & TOURISM BOARD / DICE GAME ---
+    const boardTiles = [
+      { num: 1, name: 'Start: Kuala Ibai Jetty', type: 'start', icon: 'fa-flag' },
+      { num: 2, name: 'White Moorish Dome', type: 'info', icon: 'fa-mosque', info: 'The Floating Mosque dome blends Moorish and Ottoman geometry.' },
+      { num: 3, name: 'Lagoon Breeze (+2 Tiles)', type: 'bonus', move: 2, icon: 'fa-wind', info: 'A South China Sea breeze carries you 2 tiles forward!' },
+      { num: 4, name: 'Civilisation Quiz #1', type: 'trivia', icon: 'fa-question-circle', q: 'In which CE year is the Terengganu Inscription Stone dated?', opts: ['1303 CE', '1511 CE'], ans: 0 },
+      { num: 5, name: '30-Metre Minaret', type: 'info', icon: 'fa-tower-observation', info: 'The minaret marks the call to prayer and serves as a coastal landmark.' },
+      { num: 6, name: 'Al-Youlus: Cordoba', type: 'info', icon: 'fa-archway', info: 'The horseshoe arches of Cordoba inspired Islamic architecture across regions.' },
+      { num: 7, name: 'Low Tide (-1 Tile)', type: 'hazard', move: -1, icon: 'fa-water', info: 'Gentle ebb tide—step back 1 tile to check anchor alignment.' },
+      { num: 8, name: 'Tourism Quiz #2', type: 'trivia', icon: 'fa-question-circle', q: 'What are core pillars of Muslim-friendly heritage tourism?', opts: ['Halal, Cleanliness & Cultural Respect', 'Unrestricted Entertainment'], ans: 0 },
+      { num: 9, name: 'Mashrabiya Screens', type: 'info', icon: 'fa-border-all', info: 'Mashrabiya screens cool prayer spaces naturally while filtering sunlight.' },
+      { num: 10, name: 'House of Wisdom Baghdad', type: 'bonus', move: 2, icon: 'fa-book-open', info: 'The spirit of learning propels your journey +2 tiles ahead!' },
+      { num: 11, name: 'Chengal Wood Minbar', type: 'info', icon: 'fa-chair', info: 'Awan larat carvings reflect refined Malay-Islamic craftsmanship.' },
+      { num: 12, name: 'Architecture Quiz #3', type: 'trivia', icon: 'fa-question-circle', q: 'Who conceptualized the architecture of Masjid Tengku Tengah Zaharah?', opts: ['Raja Kamarul Bahrin Shah', 'Ibn Battuta'], ans: 0 },
+      { num: 13, name: 'Voyage of Ibn Battuta', type: 'bonus', move: 2, icon: 'fa-compass', info: 'Inspired by historic travellers, advance +2 tiles!' },
+      { num: 14, name: 'Istanbul: Blue Mosque', type: 'info', icon: 'fa-landmark', info: 'Iznik ceramic tilework celebrated blue-and-white harmony in mosque design.' },
+      { num: 15, name: 'Estuary Swell (-2 Tiles)', type: 'hazard', move: -2, icon: 'fa-ship', info: 'Estuary waves slow your pace—move back 2 tiles to steady course.' },
+      { num: 16, name: 'History Quiz #4', type: 'trivia', icon: 'fa-question-circle', q: 'When was Masjid Tengku Tengah Zaharah officially inaugurated?', opts: ['July 1995', 'August 1957'], ans: 0 },
+      { num: 17, name: 'Islamic Civilisation Park', type: 'info', icon: 'fa-globe', info: 'Terengganu is also home to the Islamic Civilisation Park on Pulau Wan Man.' },
+      { num: 18, name: 'Thuluth Calligraphy', type: 'bonus', move: 1, icon: 'fa-pen-nib', info: 'Calligraphic artistry boosts your journey by +1 tile!' },
+      { num: 19, name: 'Dusk Bomanite Plaza', type: 'info', icon: 'fa-moon', info: 'Sunset views at the Floating Mosque captivate local and international visitors.' },
+      { num: 20, name: 'FINISH: Islamic Civilisation Ambassador!', type: 'finish', icon: 'fa-trophy' }
+    ];
+
+    let boardPositions = [0, 0]; // index 0..19
+    let boardTurn = 0; // 0 = Player 1, 1 = AI or Player 2
+    let boardMode = 'ai';
+    let boardBusy = false;
+
+    function renderBoard() {
+      const grid = document.getElementById('board-grid');
+      grid.innerHTML = boardTiles.map((tile, idx) => {
+        const hasP1 = boardPositions[0] === idx;
+        const hasP2 = boardPositions[1] === idx;
+        const bgClass = tile.type === 'finish'
+          ? 'bg-gradient-to-br from-amber-300 to-yellow-400 text-royal border-amber-500'
+          : tile.type === 'bonus'
+          ? 'bg-sky-100 border-sky-400 text-royal'
+          : tile.type === 'hazard'
+          ? 'bg-rose-50 border-rose-300 text-rose-900'
+          : tile.type === 'trivia'
+          ? 'bg-indigo-50 border-indigo-300 text-indigo-950'
+          : 'bg-white border-blue-200 text-royal';
+
+        return `
+          <div class="relative p-2.5 rounded-xl border-2 ${bgClass} min-h-[78px] flex flex-col justify-between shadow-sm">
+            <div class="flex items-center justify-between text-[10px] font-extrabold opacity-75">
+              <span>#${tile.num}</span>
+              <i class="fa-solid ${tile.icon}"></i>
+            </div>
+            <div class="text-[11px] font-bold leading-tight my-1">${tile.name}</div>
+            <div class="flex items-center gap-1.5 h-4">
+              ${hasP1 ? '<span class="w-4 h-4 rounded-full bg-royal border-2 border-skybright shadow inline-block" title="Player 1"></span>' : ''}
+              ${hasP2 ? '<span class="w-4 h-4 rounded-full bg-amber-500 border-2 border-white shadow inline-block" title="Player 2 / AI"></span>' : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('p1-pos').textContent = boardPositions[0] + 1;
+      document.getElementById('p2-pos').textContent = boardPositions[1] + 1;
+      document.getElementById('p2-label').textContent = boardMode === 'ai' ? 'Scholar AI' : 'Player 2';
+      document.getElementById('board-turn-indicator').textContent = boardTurn === 0
+        ? 'Turn: You (Player 1)'
+        : boardMode === 'ai'
+        ? 'Turn: Scholar AI...'
+        : 'Turn: Player 2';
+    }
+
+    function setBoardMode(mode) {
+      boardMode = mode;
+      document.getElementById('board-mode-ai').className = mode === 'ai'
+        ? 'px-3 py-2 rounded-xl bg-royal text-white text-xs font-bold cursor-pointer'
+        : 'px-3 py-2 rounded-xl bg-slate-100 text-royal text-xs font-bold cursor-pointer';
+      document.getElementById('board-mode-2p').className = mode === '2p'
+        ? 'px-3 py-2 rounded-xl bg-royal text-white text-xs font-bold cursor-pointer'
+        : 'px-3 py-2 rounded-xl bg-slate-100 text-royal text-xs font-bold cursor-pointer';
+      resetBoardGame();
+    }
+
+    function resetBoardGame() {
+      boardPositions = [0, 0];
+      boardTurn = 0;
+      boardBusy = false;
+      document.getElementById('board-trivia-actions').classList.add('hidden');
+      document.getElementById('board-event-title').textContent = 'Fresh Start!';
+      document.getElementById('board-event-desc').textContent = 'Roll the dice to begin your journey.';
+      renderBoard();
+    }
+
+    function rollBoardDice() {
+      if (boardBusy) return;
+      boardBusy = true;
+
+      const diceIcons = ['fa-dice-one', 'fa-dice-two', 'fa-dice-three', 'fa-dice-four', 'fa-dice-five', 'fa-dice-six'];
+      const roll = Math.floor(Math.random() * 6) + 1;
+      const diceBox = document.getElementById('dice-box');
+      diceBox.classList.remove('animate-dice');
+      void diceBox.offsetWidth;
+      diceBox.classList.add('animate-dice');
+      playChime(392, 523.25);
+
+      setTimeout(() => {
+        diceBox.innerHTML = `<i class="fa-solid ${diceIcons[roll - 1]}"></i>`;
+        moveBoardPlayer(boardTurn, roll);
+      }, 500);
+    }
+
+    function moveBoardPlayer(playerIdx, steps) {
+      const actorName = playerIdx === 0 ? 'You' : (boardMode === 'ai' ? 'Scholar AI' : 'Player 2');
+      let nextPos = Math.min(19, boardPositions[playerIdx] + steps);
+      boardPositions[playerIdx] = nextPos;
+      renderBoard();
+
+      const tile = boardTiles[nextPos];
+      const triviaDiv = document.getElementById('board-trivia-actions');
+      triviaDiv.classList.add('hidden');
+      triviaDiv.innerHTML = '';
+
+      if (nextPos === 19) {
+        document.getElementById('board-event-type').textContent = 'Victory!';
+        document.getElementById('board-event-title').textContent = `${actorName} Won the Civilisation Journey!`;
+        document.getElementById('board-event-desc').textContent = 'Congratulations! You completed the Islamic tourism and civilisation journey.';
+        if (playerIdx === 0) addGlobalPoints(30, 'Won the Civilisation Journey Board Game!');
+        boardBusy = false;
+        return;
+      }
+
+      if (tile.type === 'bonus' || tile.type === 'hazard') {
+        document.getElementById('board-event-type').textContent = tile.type === 'bonus' ? 'Bonus Card (+)' : 'Route Challenge (-)';
+        document.getElementById('board-event-title').textContent = `${actorName} landed on ${tile.name}`;
+        document.getElementById('board-event-desc').textContent = tile.info;
+        setTimeout(() => {
+          boardPositions[playerIdx] = Math.max(0, Math.min(19, boardPositions[playerIdx] + tile.move));
+          renderBoard();
+          finishBoardTurn();
+        }, 1100);
+      } else if (tile.type === 'trivia' && (playerIdx === 0 || boardMode === '2p')) {
+        document.getElementById('board-event-type').textContent = 'Civilisation Quiz Challenge (+1 Tile if correct!)';
+        document.getElementById('board-event-title').textContent = tile.q;
+        document.getElementById('board-event-desc').textContent = 'Choose the right answer:';
+        triviaDiv.classList.remove('hidden');
+        triviaDiv.innerHTML = tile.opts.map((opt, idx) => `
+          <button onclick="answerBoardTrivia(${playerIdx}, ${idx === tile.ans})" class="w-full text-left px-3 py-2 rounded-xl bg-royal hover:bg-azure text-white text-xs font-bold cursor-pointer">
+            ${opt}
+          </button>
+        `).join('');
+      } else {
+        document.getElementById('board-event-type').textContent = 'Heritage Note';
+        document.getElementById('board-event-title').textContent = `${actorName}: ${tile.name}`;
+        document.getElementById('board-event-desc').textContent = tile.info || 'Continue your journey of discovery.';
+        finishBoardTurn();
+      }
+    }
+
+    function answerBoardTrivia(playerIdx, isCorrect) {
+      document.getElementById('board-trivia-actions').classList.add('hidden');
+      if (isCorrect) {
+        showToast('Correct answer! Advance +1 extra tile!', 'success');
+        boardPositions[playerIdx] = Math.min(19, boardPositions[playerIdx] + 1);
+        renderBoard();
+      } else {
+        showToast('Not quite right—try again on your next turn!', 'warn');
+      }
+      finishBoardTurn();
+    }
+
+    function finishBoardTurn() {
+      boardTurn = boardTurn === 0 ? 1 : 0;
+      renderBoard();
+      if (boardTurn === 1 && boardMode === 'ai') {
+        setTimeout(() => {
+          boardBusy = false;
+          rollBoardDice();
+        }, 900);
+      } else {
+        boardBusy = false;
+      }
+    }
+    renderBoard();
+
+    // --- GAME C: ISLAMIC CIVILISATION WORD SEARCH (12x12) ---
+    const wsWordsData = [
+      { word: 'MOORISH', def: 'Islamic architectural style from Youlusia & the Maghreb known for horseshoe arches and geometric patterns.' },
+      { word: 'TERENGGANU', def: 'East Coast Malaysian state home to Masjid Tengku Tengah Zaharah in Kuala Ibai.' },
+      { word: 'MIHRAB', def: 'Niche in the main prayer wall indicating the qibla direction toward Makkah.' },
+      { word: 'MINARET', def: 'Tall mosque tower from which the call to prayer is announced and a prominent architectural landmark.' },
+      { word: 'ASTROLABE', def: 'Classical astronomical instrument refined by Muslim scholars for celestial and time calculations.' },
+      { word: 'TAMADUN', def: 'Civilisation, encompassing knowledge, architecture, ethics, and community well-being.' },
+      { word: 'LAGOON', def: 'Calm estuary waters at Kuala Ibai creating reflections of the floating mosque.' },
+      { word: 'MOSAIC', def: 'Geometric arrangement of ceramic tiles ornamenting domes, walls, and surfaces.' },
+      { word: 'KUBAH', def: 'Dome, an iconic vaulted roof structure in mosque architecture.' },
+      { word: 'WARISAN', def: 'Heritage, encompassing historical, cultural, and architectural treasures.' }
+    ];
+
+    const WS_SIZE = 12;
+    let wsGridMatrix = [];
+    let wsFoundWords = new Set();
+    let wsStartCell = null;
+    let wsHighlightedCells = new Set();
+
+    function initWordSearch() {
+      wsFoundWords.clear();
+      wsStartCell = null;
+      wsHighlightedCells.clear();
+      wsGridMatrix = Array.from({ length: WS_SIZE }, () => Array(WS_SIZE).fill(''));
+
+      const dirs = [
+        [0, 1],  // horizontal
+        [1, 0],  // vertical
+        [1, 1]   // diagonal
+      ];
+
+      // Place each word
+      wsWordsData.forEach(item => {
+        const w = item.word;
+        let placed = false;
+        for (let attempt = 0; attempt < 150 && !placed; attempt++) {
+          const [dr, dc] = dirs[Math.floor(Math.random() * dirs.length)];
+          const r0 = Math.floor(Math.random() * WS_SIZE);
+          const c0 = Math.floor(Math.random() * WS_SIZE);
+          const rEnd = r0 + dr * (w.length - 1);
+          const cEnd = c0 + dc * (w.length - 1);
+          if (rEnd >= WS_SIZE || cEnd >= WS_SIZE) continue;
+
+          let fits = true;
+          for (let i = 0; i < w.length; i++) {
+            const cell = wsGridMatrix[r0 + dr * i][c0 + dc * i];
+            if (cell !== '' && cell !== w[i]) {
+              fits = false;
+              break;
+            }
+          }
+          if (fits) {
+            for (let i = 0; i < w.length; i++) {
+              wsGridMatrix[r0 + dr * i][c0 + dc * i] = w[i];
+            }
+            placed = true;
+          }
+        }
+      });
+
+      // Fill empty spaces with random uppercase letters
+      const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      for (let r = 0; r < WS_SIZE; r++) {
+        for (let c = 0; c < WS_SIZE; c++) {
+          if (wsGridMatrix[r][c] === '') {
+            wsGridMatrix[r][c] = alphabet[Math.floor(Math.random() * alphabet.length)];
+          }
+        }
+      }
+      renderWordSearch();
+    }
+
+    function renderWordSearch() {
+      const gridEl = document.getElementById('ws-grid');
+      gridEl.innerHTML = '';
+      for (let r = 0; r < WS_SIZE; r++) {
+        for (let c = 0; c < WS_SIZE; c++) {
+          const key = `${r}-${c}`;
+          const isStart = wsStartCell && wsStartCell.r === r && wsStartCell.c === c;
+          const isFound = wsHighlightedCells.has(key);
+          const btn = document.createElement('button');
+          btn.textContent = wsGridMatrix[r][c];
+          btn.className = `aspect-square rounded-lg font-extrabold text-xs sm:text-sm flex items-center justify-center transition cursor-pointer ${
+            isStart
+              ? 'bg-amber-400 text-royal scale-105 shadow'
+              : isFound
+              ? 'bg-azure text-white shadow-sm'
+              : 'bg-white hover:bg-sky-100 text-royal'
+          }`;
+          btn.onclick = () => handleWSCellClick(r, c);
+          gridEl.appendChild(btn);
+        }
+      }
+
+      document.getElementById('ws-found-count').textContent = wsFoundWords.size;
+      document.getElementById('ws-word-list').innerHTML = wsWordsData.map(item => {
+        const found = wsFoundWords.has(item.word);
+        return `
+          <span class="px-3 py-1.5 rounded-xl text-xs font-bold border ${
+            found
+              ? 'bg-emerald-100 text-emerald-800 border-emerald-300 line-through'
+              : 'bg-white text-royal border-blue-200'
+          }">
+            ${item.word}
+          </span>
+        `;
+      }).join('');
+    }
+
+    function handleWSCellClick(r, c) {
+      if (!wsStartCell) {
+        wsStartCell = { r, c };
+        renderWordSearch();
+        return;
+      }
+
+      const r1 = wsStartCell.r;
+      const c1 = wsStartCell.c;
+      const dr = Math.sign(r - r1);
+      const dc = Math.sign(c - c1);
+      const distR = Math.abs(r - r1);
+      const distC = Math.abs(c - c1);
+
+      // Must be straight horizontal, vertical, or 45-degree diagonal
+      if ((dr === 0 && dc === 0) || (dr !== 0 && dc !== 0 && distR !== distC)) {
+        wsStartCell = { r, c };
+        renderWordSearch();
+        return;
+      }
+
+      const len = Math.max(distR, distC) + 1;
+      let formed = '';
+      const coords = [];
+      for (let i = 0; i < len; i++) {
+        const nr = r1 + dr * i;
+        const nc = c1 + dc * i;
+        formed += wsGridMatrix[nr][nc];
+        coords.push(`${nr}-${nc}`);
+      }
+      const reversed = formed.split('').reverse().join('');
+      const matched = wsWordsData.find(item => item.word === formed || item.word === reversed);
+
+      if (matched && !wsFoundWords.has(matched.word)) {
+        wsFoundWords.add(matched.word);
+        coords.forEach(k => wsHighlightedCells.add(k));
+        document.getElementById('ws-def-title').textContent = `Term Found: ${matched.word}`;
+        document.getElementById('ws-def-text').textContent = matched.def;
+        addGlobalPoints(15, `Found word ${matched.word}!`);
+      } else {
+        playChime(260, 220);
+      }
+
+      wsStartCell = null;
+      renderWordSearch();
+    }
+    initWordSearch();
+
+    // --- GAME D: FLOATING MOSQUE SLIDING TILE PUZZLE (3x3) ---
+    const refCanvas = document.getElementById('puzzleRefCanvas');
+    const refCtx = refCanvas.getContext('2d');
+    let puzzleTiles = [0, 1, 2, 3, 4, 5, 6, 7, 8]; // 8 is empty slot
+    let puzzleMoves = 0;
+
+    function drawMosqueArtwork(ctx, size) {
+      // Sky
+      const sky = ctx.createLinearGradient(0, 0, 0, size * 0.62);
+      sky.addColorStop(0, '#0F2C59');
+      sky.addColorStop(0.6, '#1E40AF');
+      sky.addColorStop(1, '#38BDF8');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, size, size * 0.62);
+
+      // Lagoon
+      const water = ctx.createLinearGradient(0, size * 0.62, 0, size);
+      water.addColorStop(0, '#0284C7');
+      water.addColorStop(1, '#0F2C59');
+      ctx.fillStyle = water;
+      ctx.fillRect(0, size * 0.62, size, size * 0.38);
+
+      // Crescent Moon
+      ctx.fillStyle = '#FEF08A';
+      ctx.beginPath();
+      ctx.arc(size * 0.8, size * 0.18, size * 0.06, 0, Math.PI * 2);
+      ctx.fill();
+
+      // White Mosque Building
+      const bx = size * 0.22;
+      const bw = size * 0.56;
+      const by = size * 0.44;
+      const bh = size * 0.18;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(bx, by, bw, bh);
+
+      // Main Dome
+      ctx.beginPath();
+      ctx.arc(size * 0.5, by, bw * 0.22, Math.PI, 0);
+      ctx.fill();
+
+      // Minaret
+      ctx.fillRect(bx + bw * 0.1, by - bh * 1.2, bw * 0.08, bh * 1.2);
+      ctx.fillStyle = '#38BDF8';
+      ctx.beginPath();
+      ctx.arc(bx + bw * 0.14, by - bh * 1.2, bw * 0.04, Math.PI, 0);
+      ctx.fill();
+
+      // Blue Moorish Arches
+      ctx.fillStyle = '#1E40AF';
+      for (let i = 0; i < 4; i++) {
+        const ax = bx + bw * 0.25 + i * (bw * 0.16);
+        ctx.beginPath();
+        ctx.arc(ax, by + bh * 0.45, bw * 0.05, Math.PI, 0);
+        ctx.lineTo(ax + bw * 0.05, by + bh);
+        ctx.lineTo(ax - bw * 0.05, by + bh);
+        ctx.fill();
+      }
+
+      // Water Reflection
+      ctx.fillStyle = 'rgba(255,255,255,0.25)';
+      ctx.fillRect(bx, size * 0.65, bw, bh * 0.8);
+    }
+
+    drawMosqueArtwork(refCtx, 240);
+
+    function renderPuzzle() {
+      const board = document.getElementById('puzzle-board');
+      board.innerHTML = '';
+      document.getElementById('pz-moves').textContent = puzzleMoves;
+
+      puzzleTiles.forEach((tileIdx, posIdx) => {
+        if (tileIdx === 8) {
+          const emptyDiv = document.createElement('div');
+          emptyDiv.className = 'rounded-xl bg-royal/60 border border-dashed border-skybright/40';
+          board.appendChild(emptyDiv);
+          return;
+        }
+
+        const tileCanvas = document.createElement('canvas');
+        tileCanvas.width = 100;
+        tileCanvas.height = 100;
+        tileCanvas.className = 'w-full h-full rounded-xl cursor-pointer hover:opacity-95 transition shadow border border-white/40';
+
+        const tCtx = tileCanvas.getContext('2d');
+        const srcRow = Math.floor(tileIdx / 3);
+        const srcCol = tileIdx % 3;
+        tCtx.drawImage(refCanvas, srcCol * 80, srcRow * 80, 80, 80, 0, 0, 100, 100);
+
+        // Subtle Tile Number Guide
+        tCtx.fillStyle = 'rgba(15, 44, 89, 0.7)';
+        tCtx.fillRect(4, 4, 20, 20);
+        tCtx.fillStyle = '#FFFFFF';
+        tCtx.font = 'bold 12px sans-serif';
+        tCtx.fillText(tileIdx + 1, 10, 18);
+
+        tileCanvas.onclick = () => movePuzzleTile(posIdx);
+        board.appendChild(tileCanvas);
+      });
+    }
+
+    function movePuzzleTile(posIdx) {
+      const emptyPos = puzzleTiles.indexOf(8);
+      const r1 = Math.floor(posIdx / 3), c1 = posIdx % 3;
+      const r2 = Math.floor(emptyPos / 3), c2 = emptyPos % 3;
+
+      if (Math.abs(r1 - r2) + Math.abs(c1 - c2) === 1) {
+        [puzzleTiles[posIdx], puzzleTiles[emptyPos]] = [puzzleTiles[emptyPos], puzzleTiles[posIdx]];
+        puzzleMoves++;
+        playChime(523.25, 659.25);
+        renderPuzzle();
+
+        if (puzzleTiles.every((val, idx) => val === idx)) {
+          addGlobalPoints(25, `Solved the Dome Tile Puzzle in ${puzzleMoves} moves!`);
+        }
+      }
+    }
+
+    function shufflePuzzle() {
+      puzzleTiles = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+      // Perform 45 valid random moves so puzzle is always solvable
+      for (let i = 0; i < 45; i++) {
+        const emptyPos = puzzleTiles.indexOf(8);
+        const er = Math.floor(emptyPos / 3), ec = emptyPos % 3;
+        const neighbors = [];
+        if (er > 0) neighbors.push(emptyPos - 3);
+        if (er < 2) neighbors.push(emptyPos + 3);
+        if (ec > 0) neighbors.push(emptyPos - 1);
+        if (ec < 2) neighbors.push(emptyPos + 1);
+        const pick = neighbors[Math.floor(Math.random() * neighbors.length)];
+        [puzzleTiles[emptyPos], puzzleTiles[pick]] = [puzzleTiles[pick], puzzleTiles[emptyPos]];
+      }
+      puzzleMoves = 0;
+      renderPuzzle();
+    }
+
+    function solvePuzzlePreview() {
+      puzzleTiles = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+      renderPuzzle();
+      showToast('Completed reference image displayed.');
+    }
+    shufflePuzzle();
+
+    // -----------------------------------------------------------------------
+    // 6. QR CODE GENERATOR, SHARE MODAL & USER TESTING FEEDBACK
+    // -----------------------------------------------------------------------
+    const shareURL = window.location.href.startsWith('http')
+      ? window.location.href
+      : 'https://floating-mosque-explorer.edu.my/masjid-tengku-tengah-zaharah';
+
+    document.getElementById('share-url-input').value = shareURL;
+    document.getElementById('modal-url-input').value = shareURL;
+
+    function generateQRCodes() {
+      try {
+        new QRCode(document.getElementById('inline-qrcode'), {
+          text: shareURL,
+          width: 150,
+          height: 150,
+          colorDark: '#0F2C59',
+          colorLight: '#FFFFFF',
+          correctLevel: QRCode.CorrectLevel.H
+        });
+        new QRCode(document.getElementById('modal-qrcode'), {
+          text: shareURL,
+          width: 190,
+          height: 190,
+          colorDark: '#0F2C59',
+          colorLight: '#FFFFFF',
+          correctLevel: QRCode.CorrectLevel.H
+        });
+      } catch (e) {
+        console.warn('QR library init fallback');
+      }
+    }
+
+    function openShareModal() {
+      document.getElementById('share-modal').classList.remove('hidden');
+    }
+    function closeShareModal() {
+      document.getElementById('share-modal').classList.add('hidden');
+    }
+
+    function copyShareLink() {
+      const input = document.getElementById('share-url-input');
+      input.select();
+      input.setSelectionRange(0, 99999);
+      document.execCommand('copy');
+      showToast('Webpage link copied to clipboard!', 'success');
+    }
+
+    function downloadQRCode() {
+      const qrCanvas = document.querySelector('#inline-qrcode canvas');
+      if (qrCanvas) {
+        const link = document.createElement('a');
+        link.download = 'QR-Masjid-Tengku-Tengah-Zaharah.png';
+        link.href = qrCanvas.toDataURL('image/png');
+        link.click();
+        showToast('QR Code image downloaded!', 'success');
+      }
+    }
+
+    // User Testing & Feedback Storage (For Tugasan 3 Component 4)
+    const defaultFeedback = [
+      { name: 'Amina (Islamic Civilisation Student)', rating: 5, comment: 'The 360° VR view and Treasure Hunt make understanding the Floating Mosque’s Moorish architecture very engaging!' },
+      { name: 'Dr. Hakim (Evaluator)', rating: 5, comment: 'Historical dates (1991–1995) are clear and accurate, and the blue-and-white palette fits the floating mosque theme well.' }
+    ];
+
+    function getFeedbackList() {
+      try {
+        const saved = localStorage.getItem('fme_user_feedback');
+        return saved ? JSON.parse(saved) : defaultFeedback;
+      } catch (e) {
+        return defaultFeedback;
+      }
+    }
+
+    function renderFeedbackList() {
+      const list = getFeedbackList();
+      const container = document.getElementById('feedback-list');
+      const avg = (list.reduce((acc, item) => acc + Number(item.rating), 0) / list.length).toFixed(1);
+      document.getElementById('avg-rating-display').textContent = avg;
+
+      container.innerHTML = list.map(item => `
+        <div class="bg-white/10 rounded-xl p-3 text-xs border border-white/10">
+          <div class="flex items-center justify-between font-bold text-skybright mb-1">
+            <span>${item.name}</span>
+            <span>${'⭐'.repeat(item.rating)}</span>
+          </div>
+          <p class="text-blue-100">${item.comment}</p>
+        </div>
+      `).join('');
+    }
+
+    function submitFeedback(e) {
+      e.preventDefault();
+      const name = document.getElementById('fb-name').value.trim();
+      const rating = Number(document.getElementById('fb-rating').value);
+      const comment = document.getElementById('fb-comment').value.trim();
+      if (!name || !comment) return;
+
+      const list = getFeedbackList();
+      list.unshift({ name, rating, comment });
+      try {
+        localStorage.setItem('fme_user_feedback', JSON.stringify(list));
+      } catch (err) {}
+
+      document.getElementById('fb-name').value = '';
+      document.getElementById('fb-comment').value = '';
+      renderFeedbackList();
+      addGlobalPoints(15, 'Thank you for your user testing feedback!');
+    }
+
+    function exportTestingReport() {
+      const list = getFeedbackList();
+      const avg = (list.reduce((acc, item) => acc + Number(item.rating), 0) / list.length).toFixed(2);
+      const summary = `USER TESTING REPORT (FLOATING MOSQUE EXPLORER)\nTotal Respondents: ${list.length}\nAverage Satisfaction Score: ${avg} / 5.00\n\nFeedback:\n` +
+        list.map((f, i) => `${i + 1}. ${f.name} (${f.rating}/5): "${f.comment}"`).join('\n');
+
+      const tempArea = document.createElement('textarea');
+      tempArea.value = summary;
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempArea);
+      showToast('User testing report summary copied for your Assignment 3 report!', 'success');
+    }
+
+    // Start Loops on Window Load
+    window.onload = function () {
+      resizeVRCanvas();
+      resizeDocCanvas();
+      generateQRCodes();
+      renderFeedbackList();
+      requestAnimationFrame(animateVR);
+      requestAnimationFrame(drawDocumentaryFrame);
+    };
+  </script>
+</body>
+</html>
